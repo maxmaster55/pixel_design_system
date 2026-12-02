@@ -1,8 +1,8 @@
 {
   "name": "glowgrid-theme",
   "displayName": "Glowgrid",
-  "description": "Glowgrid for VS Code: colour themes (Ember, Forge, Frost) plus the look and feel around them: square corners, hard shadows, pixel labels and stepped motion.",
-  "version": "1.2.0",
+  "description": "Glowgrid for VS Code: the Noita pixel colour theme plus the look and feel around it: square corners, flat 2px frames, pixel fonts and stepped motion.",
+  "version": "2.0.0",
   "publisher": "maxmaster",
   "license": "MIT",
   "engines": {
@@ -20,19 +20,9 @@
   "contributes": {
     "themes": [
       {
-        "label": "Glowgrid Ember",
+        "label": "Glowgrid",
         "uiTheme": "vs-dark",
-        "path": "./themes/glowgrid-ember-color-theme.json"
-      },
-      {
-        "label": "Glowgrid Forge",
-        "uiTheme": "vs-dark",
-        "path": "./themes/glowgrid-forge-color-theme.json"
-      },
-      {
-        "label": "Glowgrid Frost",
-        "uiTheme": "vs-dark",
-        "path": "./themes/glowgrid-frost-color-theme.json"
+        "path": "./themes/glowgrid-color-theme.json"
       }
     ],
     "commands": [
@@ -60,15 +50,15 @@
           "default": true,
           "description": "Square every corner: tabs, buttons, inputs, badges, menus, scrollbars."
         },
-        "glowgrid.ui.hardShadows": {
+        "glowgrid.ui.edgeLines": {
           "type": "boolean",
           "default": true,
-          "description": "Give floating things (menus, the command palette, hovers, notifications) a hard offset shadow instead of a soft one."
+          "description": "Frame floating things (menus, the command palette, hovers, notifications) with a flat 2px black edge line instead of a soft shadow."
         },
         "glowgrid.ui.interfaceFont": {
           "type": "boolean",
           "default": true,
-          "description": "Use IBM Plex Sans for the interface."
+          "description": "Use Pixelify Sans for the interface."
         },
         "glowgrid.ui.pixelLabels": {
           "type": "boolean",
@@ -79,16 +69,11 @@
           "type": "boolean",
           "default": true,
           "description": "Change hover and selection states in two held steps instead of a smooth fade."
-        },
-        "glowgrid.followDesktopTheme": {
-          "type": "boolean",
-          "default": true,
-          "description": "On a Glowgrid desktop, switch between the Ember, Forge and Frost colour themes when the desktop theme changes. Has no effect while a non-Glowgrid colour theme is selected."
         }
       }
     },
     "configurationDefaults": {
-      "workbench.colorTheme": "Glowgrid Ember",
+      "workbench.colorTheme": "Glowgrid",
       "editor.cursorStyle": "block",
       "editor.cursorBlinking": "blink",
       "editor.cursorSmoothCaretAnimation": "off",
@@ -104,7 +89,7 @@
       "terminal.integrated.cursorStyle": "block",
       "terminal.integrated.cursorBlinking": true,
       "terminal.integrated.fontFamily": "VT323, 'JetBrainsMono Nerd Font', monospace",
-      "terminal.integrated.fontSize": 17,
+      "terminal.integrated.fontSize": 20,
       "terminal.integrated.fontLigatures.enabled": false
     }
   },

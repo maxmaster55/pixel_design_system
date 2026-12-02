@@ -2,7 +2,7 @@
    Appended to VS Code's workbench stylesheet, either at build time (Nix: see home.nix) or by
    the command "Glowgrid: Apply UI Style". Each block between @name and @end can be switched
    off in settings (glowgrid.ui.*). Colours stay with the colour theme; this file sets shape,
-   type and motion only. */
+   type and motion only: radius 0, flat 2px frames, the three pixel faces, ligatures off. */
 
 /*@corners*/
 /* square everything: tabs, buttons, inputs, badges, scrollbars, menus, the command centre */
@@ -10,8 +10,8 @@
 .monaco-menu-container *, .context-view *, .monaco-dialog-box, .monaco-dialog-box * { border-radius: 0 !important; }
 /*@end*/
 
-/*@shadows*/
-/* floating things cast a hard offset shadow; nothing has a soft one */
+/*@edges*/
+/* floating things get the 2px black edge line around them (a zero-offset spread, never a drop shadow or a soft one) */
 .monaco-workbench .quick-input-widget,
 .monaco-workbench .monaco-menu-container,
 .monaco-menu-container .monaco-menu,
@@ -26,7 +26,7 @@
 .monaco-workbench .notification-toast,
 .monaco-workbench .notifications-center,
 .monaco-workbench .monaco-select-box-dropdown-container,
-.monaco-dialog-box { box-shadow: 6px 6px 0 #000000 !important; }
+.monaco-dialog-box { box-shadow: 0 0 0 2px #000000 !important; }
 .monaco-workbench .monaco-scrollable-element > .shadow,
 .monaco-workbench .monaco-editor .scroll-decoration,
 .monaco-workbench .tabs-container > .tab.active::before { box-shadow: none !important; }
@@ -34,13 +34,13 @@
 /*@end*/
 
 /*@font*/
-/* running text: IBM Plex Sans across the workbench */
+/* running text: Pixelify Sans across the workbench, ligatures off (Pixelify joins "fi" into one glyph) */
 .monaco-workbench, .monaco-workbench.linux, .monaco-workbench.mac, .monaco-workbench.windows,
-.monaco-menu-container, .context-view, .monaco-dialog-box { font-family: "IBM Plex Sans", "Noto Sans", system-ui, sans-serif !important; }
+.monaco-menu-container, .context-view, .monaco-dialog-box { font-family: "Pixelify Sans", monospace !important; font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0 !important; }
 /*@end*/
 
 /*@labels*/
-/* labels: Silkscreen, upper case, spaced, for section titles (never icon buttons, which
+/* labels: Silkscreen 8px, upper case, spaced, for section titles (never icon buttons, which
    are drawn with an icon font) */
 .monaco-workbench .part > .title > .title-label h2,
 .monaco-workbench .part > .composite.title h2,
@@ -49,11 +49,11 @@
 .monaco-workbench .part.panel > .title .action-label:not(.codicon),
 .monaco-workbench .part.auxiliarybar > .title .action-label:not(.codicon),
 .monaco-workbench .part.sidebar > .title .action-label:not(.codicon) {
-  font-family: "Silkscreen", "Pixelify Sans", monospace !important; font-size: 10.5px !important; letter-spacing: 0.12em !important; text-transform: uppercase !important; font-weight: 400 !important; }
+  font-family: "Silkscreen", monospace !important; font-size: 8px !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; font-weight: 400 !important; }
 /* values: the status bar is numbers and names of things, so VT323 */
 .monaco-workbench .part.statusbar, .monaco-workbench .part.statusbar .statusbar-item,
-.monaco-workbench .part.statusbar .statusbar-item a { font-family: "VT323", "Courier New", monospace !important; font-size: 17px !important; letter-spacing: 0 !important; }
-.monaco-workbench .monaco-count-badge, .monaco-workbench .badge-content { font-family: "VT323", monospace !important; font-size: 15px !important; }
+.monaco-workbench .part.statusbar .statusbar-item a { font-family: "VT323", monospace !important; font-size: 20px !important; letter-spacing: 0 !important; }
+.monaco-workbench .monaco-count-badge, .monaco-workbench .badge-content { font-family: "VT323", monospace !important; font-size: 16px !important; }
 /*@end*/
 
 /*@motion*/

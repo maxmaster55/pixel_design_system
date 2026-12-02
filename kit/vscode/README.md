@@ -1,21 +1,19 @@
 # Glowgrid for VS Code
 
-Colour themes and the look and feel around them, in the
+The colour theme and the look and feel around it, in the
 [Glowgrid](https://github.com/maxmaster55/pixal_design_system) pixel style.
 
 ## What it does
 
-1. **Colour themes**: Glowgrid Ember, Forge and Frost. Ember becomes the default theme when
-   the extension is installed; change it with `Ctrl+K Ctrl+T`.
-2. **Follows the desktop.** On a Glowgrid desktop, running `glowgrid-theme forge` (or ember,
-   frost) switches VS Code's colour theme too, in every open window. It reads
-   `~/.local/state/glowgrid/theme`. Turn it off with `glowgrid.followDesktopTheme`; it also
-   stays out of the way if you pick a non-Glowgrid colour theme.
-3. **Defaults** for things a theme cannot set: a block cursor that blinks instead of fading,
-   no smooth scrolling or smooth caret, square selections, no ligatures, and VT323 in the
-   integrated terminal. These are defaults only; anything you set yourself wins.
-4. **UI style** (`ui.css`): square corners everywhere, hard offset shadows on menus and
-   popups, IBM Plex Sans for the interface, Silkscreen section titles, VT323 in the status
+1. **Colour theme**: Glowgrid, the one Noita pixel palette: void ground, warm-white text, gold keywords,
+   material colours (toxic green numbers, water-blue functions, polymorph-pink types) for the rest. Focus is
+   the white-gold frame. It becomes the default theme when the extension is installed; change it with
+   `Ctrl+K Ctrl+T`.
+2. **Defaults** for things a theme cannot set: a block cursor that blinks instead of fading, no smooth
+   scrolling or smooth caret, square selections, no ligatures, and VT323 in the integrated terminal. These
+   are defaults only; anything you set yourself wins.
+3. **UI style** (`ui.css`): square corners everywhere, a flat 2px black edge line on menus and popups
+   (never a drop shadow), Pixelify Sans for the interface, Silkscreen section titles, VT323 in the status
    bar, and stepped hover changes.
 
 ## Applying the UI style
@@ -54,8 +52,8 @@ Each part of the UI style can be switched off (ordinary installations; re-apply 
 | Setting | Default | Controls |
 | --- | --- | --- |
 | `glowgrid.ui.squareCorners` | on | Square corners |
-| `glowgrid.ui.hardShadows` | on | Hard offset shadows on floating things |
-| `glowgrid.ui.interfaceFont` | on | IBM Plex Sans for the interface |
+| `glowgrid.ui.edgeLines` | on | The 2px black edge line on floating things |
+| `glowgrid.ui.interfaceFont` | on | Pixelify Sans for the interface |
 | `glowgrid.ui.pixelLabels` | on | Silkscreen titles, VT323 status bar and badges |
 | `glowgrid.ui.steppedMotion` | on | Hover and selection change in two steps |
 
@@ -63,9 +61,10 @@ To change the style itself, edit `ui.css`: each block sits between `/*@name*/` a
 
 ## Fonts
 
-Install Pixelify Sans, Silkscreen, VT323 and IBM Plex Sans (all free, on Google Fonts and in
+Install Pixelify Sans, Silkscreen and VT323 (all free, on Google Fonts and in
 the design system's `fonts/` folder). Without them VS Code falls back to its usual fonts.
 
 ## Regenerating the themes
 
-`python3 generate.py` rewrites the three theme files from one template and checks contrast.
+`python3 generate.py` rewrites `themes/glowgrid-color-theme.json` from the palette in `tokens.json` and checks
+contrast; `python3 generate.py --check` only checks.
