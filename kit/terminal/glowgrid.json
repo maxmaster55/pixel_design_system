@@ -1,0 +1,28 @@
+{
+  "name": "Glowgrid",
+  "background": "#0b0a0e",
+  "foreground": "#e9e5dc",
+  "cursor": "#e8b83c",
+  "selection-bg": "#3a2c25",
+  "selection-fg": "#f3e9c6",
+  "normal": {
+    "black": "#1d1a20",
+    "red": "#b8352b",
+    "green": "#86c43a",
+    "yellow": "#e8b83c",
+    "blue": "#3f86d6",
+    "magenta": "#9a5cc6",
+    "cyan": "#328886",
+    "white": "#a39ea6"
+  },
+  "bright": {
+    "black": "#5d5862",
+    "red": "#e03a4a",
+    "green": "#d0f868",
+    "yellow": "#ffd23a",
+    "blue": "#9ad4ff",
+    "magenta": "#f090ff",
+    "cyan": "#78e0cc",
+    "white": "#e9e5dc"
+  }
+}
