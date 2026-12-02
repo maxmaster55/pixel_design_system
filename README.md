@@ -88,7 +88,7 @@ About 70 components in all, from buttons and toggles to slots, wand cards and se
 | --- | --- |
 | [`tokens.json`](tokens.json) | The one source of truth: the UI palette, spacing, type, motion, the terminal palette, and the world's biomes and liquids. |
 | [`core/noitaworld.js`](core/noitaworld.js) | The seeded world generator. No dependencies. |
-| [`kit/`](kit/) | Ready-made files: web CSS and JS, the Hermes skin, generated tokens for GTK 4, Qt Quick, Rust, kitty, the Linux console and Noctalia, 36 pixel icons, and platform kits (GTK, QML components, niri, VS Code, Neovim, cursors) that are still being converted. |
+| [`kit/`](kit/) | Ready-made files: web CSS and JS, the Hermes skin, generated tokens for GTK 4, Qt Quick, Rust, kitty, the Linux console and Noctalia, 36 pixel icons, and the platform kits (GTK, QML components, niri and fuzzel, VS Code, Neovim, cursors), all in the one Noita look. [`tools/wallpaper.mjs`](tools/wallpaper.mjs) renders a seeded world as a desktop wallpaper (see [`kit/desktop`](kit/desktop/README.md)). |
 | [`tools/build_tokens.py`](tools/build_tokens.py) | Regenerates every token file and the generator's biome table from `tokens.json`. `--check` fails if anything is stale. |
 | [`tools/check.py`](tools/check.py) | Checks files against the rules: corners, offset shadows, blur, purple focus, gradients, off-palette colours, fonts, ligatures, motion. |
 | [`tools/build_single.py`](tools/build_single.py) | One self-contained HTML catalogue in `dist/`. |

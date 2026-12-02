@@ -18,8 +18,7 @@ Rules
   font           warning  a font family other than Pixelify Sans, VT323 and Silkscreen (and generic fallbacks)
   ligatures      warning  a text root (html, body, :root, .gg, #root, window, *) sets a font but the file never turns ligatures off
   easing         warning  a transition over 300 ms, a one-shot animation over 1600 ms, or a transition eased without steps()
-A line containing `glowgrid-allow` is skipped. Folders listed in tools/check-pending.txt (platform kits not yet
-converted) are skipped when a folder is scanned, and the summary says how many files that was. Standard library only.
+A line containing `glowgrid-allow` is skipped. Standard library only.
 """
 import colorsys
 import json
@@ -28,7 +27,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PENDING = ROOT / "tools/check-pending.txt"
 EXTS = {".css", ".scss", ".html", ".htm", ".qml", ".js", ".ts", ".tsx", ".jsx", ".rs", ".lua", ".kdl", ".conf", ".ini", ".toml", ".svg", ".vue", ".svelte"}
 STYLE_EXTS = {".css", ".scss", ".html", ".htm", ".vue", ".svelte"}
 FONTS = {"pixelify sans", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
@@ -178,22 +176,12 @@ def check_text(path, text, pal):
     return findings
 
 
-def pending():
-    if not PENDING.exists():
-        return []
-    return [ROOT / x.strip() for x in PENDING.read_text().splitlines() if x.strip() and not x.startswith("#")]
-
-
-def files(paths, skipped):
-    skip = pending()
+def files(paths):
     for p in paths:
         p = Path(p)
         if p.is_dir():
             for f in sorted(p.rglob("*")):
                 if not (f.is_file() and f.suffix in EXTS) or any(part in {".git", "node_modules", "target", "dist", "build"} for part in f.parts):
-                    continue
-                if any(f.resolve().is_relative_to(s) for s in skip):
-                    skipped.append(f)
                     continue
                 yield f
         elif p.is_file():
@@ -213,8 +201,8 @@ def main():
     if not args:
         print(__doc__)
         return 2
-    found, count, skipped = [], 0, []
-    for f in files(args, skipped):
+    found, count = [], 0
+    for f in files(args):
         count += 1
         try:
             found += check_text(f, f.read_text(errors="replace"), pal)
@@ -222,12 +210,10 @@ def main():
             print(f"check.py: {f}: {e}", file=sys.stderr)
     errors = sum(1 for x in found if x["level"] == "error")
     if "--json" in sys.argv:
-        print(json.dumps({"files": count, "skipped": [str(s) for s in skipped], "errors": errors, "warnings": len(found) - errors, "findings": found}, indent=2))
+        print(json.dumps({"files": count, "errors": errors, "warnings": len(found) - errors, "findings": found}, indent=2))
     else:
         for x in found:
             print(f"{x['file']}:{x['line']}: {x['level']} [{x['rule']}] {x['message']}")
-        if skipped:
-            print(f"{len(skipped)} files skipped: pending conversion, listed in {PENDING.relative_to(ROOT)}")
         print(f"{count} files checked: {errors} errors, {len(found) - errors} warnings")
     return 1 if errors else 0
 

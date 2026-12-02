@@ -2,7 +2,7 @@
 
 Every component in the system, what it is for, its states, and how it moves. The web kit
 (`kit/web`) implements all of them in the Noita look; the GTK and QML columns say what exists there
-today (those two kits are still being converted, see `tools/check-pending.txt`).
+today.
 
 See them live: open [`kit/web/demo.html`](kit/web/demo.html), or build one shareable file with
 `python3 tools/build_single.py`. Motion names refer to [`MOTION.md`](MOTION.md): spatial movement uses
