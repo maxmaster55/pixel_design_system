@@ -1,11 +1,11 @@
-// Silkscreen label: upper case, letter-spaced. For tabs, tags, headings, buttons.
+// Silkscreen label: upper case, letter-spaced, 8px. For tabs, tags and group headings.
 import QtQuick
 
 Text {
-    font.family: Glowgrid.label
-    font.pixelSize: 12
-    font.letterSpacing: 1.6
+    font.family: Glowgrid.tiny
+    font.pixelSize: Glowgrid.fsTiny
+    font.letterSpacing: 0.64
     font.capitalization: Font.AllUppercase
-    color: Glowgrid.textSoft
+    color: Glowgrid.textDim
     verticalAlignment: Text.AlignVCenter
 }

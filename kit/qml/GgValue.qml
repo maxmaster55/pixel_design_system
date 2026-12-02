@@ -2,8 +2,8 @@
 import QtQuick
 
 Text {
-    font.family: Glowgrid.code
-    font.pixelSize: 18
-    color: Glowgrid.glow3
+    font.family: Glowgrid.num
+    font.pixelSize: Glowgrid.fsNum
+    color: Glowgrid.text
     verticalAlignment: Text.AlignVCenter
 }

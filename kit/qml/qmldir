@@ -3,6 +3,7 @@
 # there; rename Glowgrid.qml's `pragma Singleton` use as your shell requires).
 singleton Glowgrid 1.0 Glowgrid.qml
 GgPanel 1.0 GgPanel.qml
+GgText 1.0 GgText.qml
 GgLabel 1.0 GgLabel.qml
 GgValue 1.0 GgValue.qml
 GgIcon 1.0 GgIcon.qml

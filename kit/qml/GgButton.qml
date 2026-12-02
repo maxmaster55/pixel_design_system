@@ -1,4 +1,4 @@
-// Text button with a hard 4px shadow. Hover lifts it 2px, press sinks it into the shadow.
+// A framed slot button. Hover lights the frame and hops it 2px; press sinks it 2px; focus turns the frame white-gold.
 //   GgButton { text: "Save"; primary: true; onClicked: save() }
 import QtQuick
 
@@ -7,19 +7,25 @@ Item {
     property string text: ""
     property bool primary: false
     signal clicked()
-    implicitWidth: lbl.implicitWidth + 26
-    implicitHeight: 30
+    implicitWidth: lbl.implicitWidth + 28
+    implicitHeight: 32
+    activeFocusOnTab: true
+    Keys.onReturnPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
 
-    readonly property int lift: area.pressed ? -2 : area.containsMouse ? 2 : 0
-    Rectangle { x: Glowgrid.shadowMd; y: Glowgrid.shadowMd; width: parent.width; height: parent.height; color: Glowgrid.black }
     Rectangle {
-        id: face
-        x: -root.lift; y: -root.lift
+        y: area.pressed ? 2 : area.containsMouse ? -2 : 0
         width: parent.width; height: parent.height
-        color: root.primary || area.containsMouse ? Glowgrid.accent : Glowgrid.surface
-        border.width: 1
-        border.color: root.primary || area.containsMouse ? Glowgrid.black : Glowgrid.stone
-        GgLabel { id: lbl; anchors.centerIn: parent; text: root.text; font.pixelSize: 11; color: root.primary || area.containsMouse ? Glowgrid.ink : Glowgrid.text }
+        color: root.primary ? Glowgrid.gold : Glowgrid.slot
+        border.width: Glowgrid.frameWidth
+        border.color: root.activeFocus ? Glowgrid.focus : area.containsMouse ? Glowgrid.frameLit : root.primary ? Glowgrid.gold : Glowgrid.frame
+        GgText {
+            id: lbl
+            anchors.centerIn: parent
+            text: root.text
+            font.weight: root.primary ? Font.DemiBold : Font.Normal
+            color: root.primary ? Glowgrid.voidColor : Glowgrid.text
+        }
     }
-    MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }
+    MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: { root.forceActiveFocus(); root.clicked(); } }
 }
