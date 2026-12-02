@@ -90,7 +90,7 @@ customCSS: |
   code, pre, kbd, samp, .font-mono, [data-slot="statusbar"], [data-slot="context-usage-panel"] {
     font-family: "VT323", ui-monospace, monospace !important;
   }
-  code, pre, kbd, samp, .font-mono { font-size: 1.2em; }
+  code, pre, kbd, samp, .font-mono { font-size: 16px; }
   pre { background: var(--np-slot) !important; border: 2px solid var(--np-frame) !important; box-shadow: none; }
   :not(pre) > code { color: var(--np-gold); background: var(--np-slot); padding: 0 0.3em; border: 2px solid #2e2a33; }
   pre code { color: var(--np-text); background: transparent; border: 0; }
@@ -195,11 +195,11 @@ customCSS: |
     button:hover, button:active, [role="button"]:hover, [role="button"]:active { transform: none !important; }
   }
   /* Ark Pixel is a bitmap face: it is only crisp at whole multiples of its grid. Chrome uses the 12px cut at 12px,
-     reading text (messages, composer) the 10px cut at 20px. No faux bold: bold is a 1px sideways copy. */
+     reading text (messages, composer) uses the same 12px cut at 12px. No faux bold: bold is a 1px sideways copy. */
   #root, #root * { font-synthesis: none; }
   #root :is(span, p, div, button, a, li, label, time, input, textarea, td, th, small, h1, h2, h3, h4, h5, h6):not(:is(code, pre, kbd, samp, .font-mono, .font-mono *)) { font-size: 12px; }
   #root#root :is([data-slot*="message-content"], [data-slot*="user-message"], [data-slot="aui_directive-text"], [data-slot="composer-rich-input"]),
   #root#root :is([data-slot*="message-content"], [data-slot*="user-message"], [data-slot="aui_directive-text"], [data-slot="composer-rich-input"]) :not(:is(code, pre, kbd, samp, .font-mono, .font-mono *)) {
-    font-family: "Ark Pixel 10", "Ark Pixel 12", monospace; font-size: 20px; line-height: 28px; }
+    font-family: "Ark Pixel 12", monospace; font-size: 12px; line-height: 20px; }
   #root#root :is(strong, b, .font-semibold, .font-bold, [data-slot*="message-content"] :is(h1, h2, h3, h4)) { font-weight: 400; text-shadow: 1px 0 0 currentColor; }
   #root :is([data-slot*="message-content"]) :is(h1, h2, h3, h4) { font-weight: 400; color: var(--np-gold); }
