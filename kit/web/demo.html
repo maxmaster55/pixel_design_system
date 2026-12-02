@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glowgrid Components</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiny5:wght@400;600;700&family=Silkscreen&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="glowgrid-ui.css">
 <script src="icons.js"></script>
@@ -84,10 +84,11 @@
     <p class="gg-hint" style="max-width:74ch;margin:0">Dark neutral HUD chrome over a colourful world. Panels are near-black in flat 2 px grey frames, text is warm white, gold is the one hot accent, and material colours mark bars and states only. Radius 0, no offset shadows, no blur, no gradients. Focus turns the frame itself white-gold.</p>
     <div class="demo"><div class="gg-label">Palette</div><div class="sw" id="swatches"></div></div>
     <div class="grid">
-      <div class="demo type-scale"><div class="gg-label">Type: three pixel faces, five sizes, ligatures off</div>
-        <div><span class="gg-label">Display 64</span><span class="gg-display hero">Run 7</span></div>
-        <div><span class="gg-label">Title 32</span><span class="gg-display">Holy Mountain</span></div>
-        <div><span class="gg-label">Body 16</span><span>Every word is Tiny5: file, find, office.</span></div>
+      <div class="demo type-scale"><div class="gg-label">Type: Ark Pixel 10 and 12, VT323, Silkscreen, ligatures off</div>
+        <div><span class="gg-label">Display 60</span><span class="gg-display hero">Run 7</span></div>
+        <div><span class="gg-label">Title 24</span><span class="gg-display">Holy Mountain</span></div>
+        <div><span class="gg-label">Body 20</span><span>Every word is Ark Pixel: file, find, office.</span></div>
+        <div><span class="gg-label">Chrome 12</span><button class="gg-btn">Save</button></div>
         <div><span class="gg-label">Number 20</span><span class="gg-value">100.84.12.7 &middot; 2026-12-02 06:42</span></div>
         <div><span class="gg-label">Tiny 8</span><span class="gg-label" style="min-width:0">Silkscreen caps</span></div></div>
       <div class="demo"><div class="gg-label">Frame, hover, focus, disabled</div>
@@ -147,7 +148,7 @@
         <div class="gg-panel"><div class="gg-tabs" role="tablist" data-gg-indicator id="ind-tabs"><button class="gg-tab" role="tab" aria-selected="true">Wands</button><button class="gg-tab" role="tab" aria-selected="false">Items</button><button class="gg-tab" role="tab" aria-selected="false">Perks</button><button class="gg-tab" role="tab" aria-selected="false">Map</button></div><div class="gg-body"><span class="gg-hint">Selection is one object that moves and resizes, on the fast spring.</span></div></div>
         <div class="gg-label">Toggles &middot; the thumb overshoots its stop</div><div class="line" data-gg-spring-switches><label class="gg-switch"><input type="checkbox" role="switch" checked aria-label="Sprung toggle"><i></i></label><label class="gg-switch"><input type="checkbox" role="switch" aria-label="Sprung toggle off"><i></i></label><label class="gg-switch power"><input type="checkbox" role="switch" checked aria-label="Sprung power toggle"><i></i></label></div></div>
       <div class="demo"><div class="gg-label">Reorder &middot; rows travel to their places <button class="replay" id="shuffle">Shuffle</button></div><div class="stack" id="reorder" style="gap:8px"><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">home-server</span></div><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">pixel-8</span></div><div class="gg-row"><i class="gg-dot focal"></i><span class="gg-name">vps-fra</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">old-thinkpad</span></div></div>
-        <div class="gg-label">Ticker &middot; a number settles <button class="replay" id="tick">Change</button></div><div class="gg-value" id="ticker" style="font-size:var(--fs-title)">128</div></div>
+        <div class="gg-label">Ticker &middot; a number settles <button class="replay" id="tick">Change</button></div><div class="gg-value" id="ticker" style="font-size:var(--fs-big)">128</div></div>
     </div>
   </section>
 

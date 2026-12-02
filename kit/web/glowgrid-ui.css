@@ -4,10 +4,13 @@
    no gradients (hard-stop dithers only). Focus and selection turn the frame itself white-gold. Motion is held
    steps on the 2px grid, and things appear in place. Class names start with gg-.
 
-   Type roles:  .gg-display  titles (Tiny5 700, 32px; .hero 64px)
+   Type roles:  .gg-display  titles (Ark Pixel 12 at 24px; .hero is Ark Pixel 10 at 60px)
                 .gg-label    tiny upper-case labels (Silkscreen 8px)
                 .gg-value    numbers, code, hostnames, dates (VT323 20px)
-                body text    every word, in Tiny5 16px. Ligatures are always off. */
+                body text    reading text, in Ark Pixel 10 at 20px
+                chrome       buttons, tabs, menus, small text, in Ark Pixel 12 at 12px
+                Ark Pixel has one weight: bold is text-shadow var(--pixel-bold), never font-weight 600/700.
+                Ligatures are always off. */
 
 .gg, .gg * { box-sizing: border-box; border-radius: 0; }
 /* the hidden attribute always wins, whatever display a component sets */
@@ -18,13 +21,16 @@
   font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0; }
 
 /* ---------- type ---------- */
-.gg-display { font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-title); line-height: 1; color: var(--color-text); margin: 0; }
-.gg-display.hero { font-size: var(--fs-display); }
+.gg-display { font-family: var(--font-chrome); text-shadow: var(--pixel-bold); font-size: var(--fs-title); line-height: 1; color: var(--color-text); margin: 0; }
+.gg-display.hero { font-family: var(--font-pixel); font-size: var(--fs-display); }
 .gg-label { font-family: var(--font-tiny); font-size: var(--fs-tiny); line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-dim); }
 .gg-label.accent { color: var(--color-gold); }
 .gg-value { font-family: var(--font-num); font-size: var(--fs-num); line-height: 1; color: var(--color-text); font-variant-numeric: tabular-nums; }
 .gg-value.soft { color: var(--color-text-dim); }
-.gg-name { font-weight: 600; }
+.gg-name { text-shadow: var(--pixel-bold); }
+/* UI chrome is the 12px cut at 12px. Buttons do not inherit fonts, so each of these names its font. */
+.gg-btn, .gg-tab, .gg-session, .gg-segment button, .gg-nav a, .gg-nav button, .gg-menu button, .gg-menu a, .gg-accordion > summary,
+.gg-tooltip::after { font: inherit; font-family: var(--font-chrome); font-size: var(--fs-chrome); line-height: 1.5; }
 .gg-hint { color: var(--color-text-dim); }
 .gg-good { color: var(--color-toxic); } .gg-bad { color: var(--color-health); }
 code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
@@ -43,7 +49,7 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 /* the top bar: solid, full width, a frame line underneath */
 .gg-bar { height: var(--bar-height); background: var(--color-panel); border-bottom: var(--frame) solid var(--color-frame); display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); padding: 0 var(--spacing-4); }
 .gg-bar > * { display: flex; align-items: center; gap: var(--spacing-4); min-width: 0; }
-.gg-clock { font-family: var(--font-num); font-size: var(--fs-title); line-height: 1; color: var(--color-text); }
+.gg-clock { font-family: var(--font-num); font-size: var(--fs-big); line-height: 1; color: var(--color-text); }
 /* workspace cells: 12px squares; the active one is gold */
 .gg-cells-ws { display: flex; gap: var(--spacing-2); align-items: center; }
 .gg-cells-ws i { width: 12px; height: 12px; background: var(--color-slot); box-shadow: inset 0 0 0 var(--frame) var(--color-frame); display: block; }
@@ -67,12 +73,12 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 
 /* ---------- controls ---------- */
 /* button: a framed slot. Hover lights the frame and hops 2px; press sinks 2px; focus turns the frame white-gold. */
-.gg-btn { font: inherit; padding: 6px 14px; border: var(--frame) solid var(--color-frame); cursor: pointer; background: var(--color-slot); color: var(--color-text);
+.gg-btn { padding: 6px 14px; border: var(--frame) solid var(--color-frame); cursor: pointer; background: var(--color-slot); color: var(--color-text);
   transition: transform var(--press), border-color var(--press), background-color var(--press), color var(--press); }
 .gg-btn:hover { border-color: var(--color-frame-lit); transform: translateY(-2px); }
 .gg-btn:active { transform: translateY(2px); }
 .gg-btn:focus-visible { outline: none; border-color: var(--color-focus); }
-.gg-btn.primary { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-void); font-weight: 600; }
+.gg-btn.primary { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-void); text-shadow: var(--pixel-bold); }
 .gg-btn.primary:hover { border-color: var(--color-frame-lit); }
 .gg-btn.primary:focus-visible { border-color: var(--color-focus); }
 .gg-btn.ghost { background: transparent; }
@@ -133,7 +139,7 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 
 /* tabs: a strip on the wall colour; the selected tab sits on the panel under a 2px gold bar */
 .gg-tabs { display: flex; background: var(--color-wall); border-bottom: var(--frame) solid var(--color-frame); }
-.gg-tab { flex: 1; min-width: 0; font: inherit; padding: 8px 4px 6px; background: transparent; border: 0; border-top: var(--frame) solid transparent; color: var(--color-text-dim); cursor: pointer;
+.gg-tab { flex: 1; min-width: 0; padding: 8px 4px 6px; background: transparent; border: 0; border-top: var(--frame) solid transparent; color: var(--color-text-dim); cursor: pointer;
   transition: color var(--press), background-color var(--press), border-color var(--press); }
 .gg-tab:hover { color: var(--color-text); }
 .gg-tab[aria-selected="true"], .gg-tab.active { background: var(--color-panel); color: var(--color-gold); border-top-color: var(--color-gold); }
@@ -147,7 +153,7 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 .gg-slot:hover { border-color: var(--color-frame-lit); }
 .gg-slot.selected, .gg-slot[aria-selected="true"], .gg-slot:focus-visible { outline: none; border-color: var(--color-focus); }
 .gg-slot:empty::before { content: ""; width: 4px; height: 4px; background: var(--color-panel); }
-.gg-slot > small { position: absolute; right: 2px; bottom: 0; font-family: var(--font-num); font-size: var(--fs-body); line-height: 1; color: var(--color-text); }
+.gg-slot > small { position: absolute; right: 2px; bottom: 0; font-family: var(--font-num); font-size: var(--fs-num); line-height: 1; color: var(--color-text); }
 .gg-slot[data-rarity]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--rarity, var(--color-frame)); }
 .gg-slot[data-rarity="uncommon"] { --rarity: var(--color-toxic); } .gg-slot[data-rarity="rare"] { --rarity: var(--color-mana); }
 .gg-slot[data-rarity="epic"] { --rarity: var(--color-polymorph); } .gg-slot[data-rarity="legendary"] { --rarity: var(--color-gold); }
@@ -186,7 +192,7 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 .gg-swatch > i { display: block; height: 40px; background: var(--c); border: var(--frame) solid var(--color-frame); }
 .gg-swatch > .gg-value { color: var(--color-text-dim); }
 /* session row (chat sidebar): title in words, meta with a VT323 date; the current one has the white-gold frame */
-.gg-session { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; padding: 6px 10px; font: inherit; text-align: left; cursor: pointer;
+.gg-session { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; padding: 6px 10px; text-align: left; cursor: pointer;
   background: transparent; color: var(--color-text); border: var(--frame) solid transparent; transition: border-color var(--press), background-color var(--press); }
 .gg-session:hover { background: var(--color-slot); }
 .gg-session[aria-current="true"], .gg-session.selected, .gg-session:focus-visible { outline: none; background: var(--color-slot); border-color: var(--color-focus); }
@@ -234,7 +240,7 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 .gg-window.focused { border-color: var(--color-focus); }
 
 /* sub-heading marker: a gold square before the title */
-.gg-heading { font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-title); line-height: 1; margin: 0; display: flex; align-items: center; gap: var(--spacing-3); color: var(--color-text); }
+.gg-heading { font-family: var(--font-chrome); text-shadow: var(--pixel-bold); font-size: var(--fs-title); line-height: 1; margin: 0; display: flex; align-items: center; gap: var(--spacing-3); color: var(--color-text); }
 .gg-heading::before { content: ""; width: 8px; height: 8px; background: var(--color-gold); flex: none; }
 
 /* anything focusable without its own frame gets a 2px white-gold frame that hugs it. :where() keeps this
@@ -294,7 +300,7 @@ code, kbd, samp { font-family: var(--font-num); font-size: var(--fs-num); }
 .gg-link:hover { background: var(--color-mana); color: var(--color-text); }
 /* segmented control: joined framed cells, one gold. Markup: <div class="gg-segment"><button aria-pressed="true">A</button><button>B</button></div> */
 .gg-segment { display: inline-flex; border: var(--frame) solid var(--color-frame); }
-.gg-segment button { font: inherit; padding: 4px 12px; border: 0; background: var(--color-slot); color: var(--color-text-dim); cursor: pointer; transition: background-color var(--press), color var(--press); }
+.gg-segment button { padding: 4px 12px; border: 0; background: var(--color-slot); color: var(--color-text-dim); cursor: pointer; transition: background-color var(--press), color var(--press); }
 .gg-segment button + button { border-left: var(--frame) solid var(--color-frame); }
 .gg-segment button:hover { color: var(--color-text); }
 .gg-segment button[aria-pressed="true"] { background: var(--color-gold); color: var(--color-void); }
@@ -324,7 +330,7 @@ select.gg-input { appearance: none; padding-right: 30px; cursor: pointer;
 
 /* ---------- navigation ---------- */
 .gg-nav { display: flex; flex-direction: column; gap: 2px; background: var(--color-wall); padding: var(--spacing-2); min-width: 0; }
-.gg-nav a, .gg-nav button { display: flex; align-items: center; gap: var(--spacing-2); padding: 6px 10px; border: 0; background: transparent; color: var(--color-text-dim); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+.gg-nav a, .gg-nav button { display: flex; align-items: center; gap: var(--spacing-2); padding: 6px 10px; border: 0; background: transparent; color: var(--color-text-dim); text-align: left; text-decoration: none; cursor: pointer;
   box-shadow: inset 0 0 0 0 var(--color-gold); transition: box-shadow var(--press), color var(--press), background-color var(--press); }
 .gg-nav a:hover, .gg-nav button:hover { color: var(--color-text); background: var(--color-slot); }
 .gg-nav [aria-current="page"], .gg-nav .active { color: var(--color-gold); background: var(--color-panel); box-shadow: inset 2px 0 0 0 var(--color-gold); }
@@ -347,15 +353,15 @@ select.gg-input { appearance: none; padding-right: 30px; cursor: pointer;
 .gg-steps i.done + i::before { background: var(--color-toxic); }
 /* menu: a lit popover of rows. Grows from its own top edge with gg-m-unfold. */
 .gg-menu { background: var(--color-panel); border: var(--frame) solid var(--color-frame-lit); box-shadow: 0 0 0 var(--edge) var(--color-shadow); padding: var(--spacing-1); display: flex; flex-direction: column; min-width: 180px; }
-.gg-menu button, .gg-menu a { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); padding: 4px 10px; border: 0; background: transparent; color: var(--color-text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.gg-menu button, .gg-menu a { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); padding: 4px 10px; border: 0; background: transparent; color: var(--color-text); text-align: left; text-decoration: none; cursor: pointer; }
 .gg-menu button:hover, .gg-menu a:hover { background: var(--color-slot); }
 .gg-menu .active { background: var(--color-slot); color: var(--color-gold); }
 .gg-menu :focus-visible { outline: none; box-shadow: inset 0 0 0 var(--frame) var(--color-focus); }
 .gg-menu hr { border: 0; height: 2px; background: var(--color-frame); margin: var(--spacing-1) 0; width: 100%; }
-.gg-kbd { font-family: var(--font-num); font-size: var(--fs-body); line-height: 1; padding: 2px 6px; background: var(--color-void); color: var(--color-text-dim); box-shadow: inset 0 0 0 var(--frame) var(--color-frame); }
+.gg-kbd { font-family: var(--font-num); font-size: var(--fs-num); line-height: 1; padding: 2px 6px; background: var(--color-void); color: var(--color-text-dim); box-shadow: inset 0 0 0 var(--frame) var(--color-frame); }
 /* launcher / command palette */
 .gg-launcher { background: var(--color-panel); border: var(--frame) solid var(--color-frame-lit); box-shadow: 0 0 0 var(--edge) var(--color-shadow); display: flex; flex-direction: column; min-width: 0; }
-.gg-launcher > input { font-family: var(--font-num); font-size: var(--fs-title); padding: var(--spacing-2) var(--spacing-4); background: var(--color-wall); color: var(--color-text); caret-color: var(--color-gold); border: 0;
+.gg-launcher > input { font-family: var(--font-num); font-size: var(--fs-num); padding: var(--spacing-2) var(--spacing-4); background: var(--color-wall); color: var(--color-text); caret-color: var(--color-gold); border: 0;
   border-bottom: var(--frame) solid var(--color-frame); outline: none; min-width: 0; }
 .gg-launcher > ul { list-style: none; margin: 0; padding: var(--spacing-2); display: flex; flex-direction: column; gap: 2px; }
 .gg-launcher li { display: flex; align-items: center; gap: var(--spacing-3); padding: 6px 10px; }
@@ -383,12 +389,12 @@ select.gg-input { appearance: none; padding-right: 30px; cursor: pointer;
 .gg-drawer[hidden] { display: none; }
 .gg-tooltip { position: relative; }
 .gg-tooltip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; pointer-events: none;
-  background: var(--color-panel); color: var(--color-text); font-family: var(--font-pixel); font-size: var(--fs-body); font-weight: 400; padding: 2px 8px; box-shadow: 0 0 0 var(--frame) var(--color-frame-lit);
+  background: var(--color-panel); color: var(--color-text); padding: 2px 8px; box-shadow: 0 0 0 var(--frame) var(--color-frame-lit);
   opacity: 0; transition: opacity var(--press); z-index: 5; }
 .gg-tooltip:hover::after, .gg-tooltip:focus-visible::after { opacity: 1; }
 /* accordion: native <details>. The marker is a cell that turns gold when open; the content appears in place. */
 .gg-accordion { background: var(--color-slot); border: var(--frame) solid var(--color-frame); }
-.gg-accordion > summary { list-style: none; cursor: pointer; padding: var(--spacing-2) var(--spacing-3); display: flex; align-items: center; gap: var(--spacing-2); font-weight: 600; transition: color var(--press); }
+.gg-accordion > summary { list-style: none; cursor: pointer; padding: var(--spacing-2) var(--spacing-3); display: flex; align-items: center; gap: var(--spacing-2); text-shadow: var(--pixel-bold); transition: color var(--press); }
 .gg-accordion > summary::-webkit-details-marker { display: none; }
 .gg-accordion > summary::before { content: ""; width: 8px; height: 8px; background: var(--color-frame); flex: none; transition: background-color var(--toggle); }
 .gg-accordion > summary:focus-visible { outline: none; box-shadow: inset 0 0 0 var(--frame) var(--color-focus); }
@@ -402,7 +408,7 @@ select.gg-input { appearance: none; padding-right: 30px; cursor: pointer;
 .gg-banner.good { box-shadow: inset 4px 0 0 var(--color-toxic); }
 .gg-banner.warn { box-shadow: inset 4px 0 0 var(--color-flight); }
 .gg-banner.bad { box-shadow: inset 4px 0 0 var(--color-health); }
-.gg-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; background: var(--color-gold); color: var(--color-void); font-family: var(--font-num); font-size: var(--fs-body); line-height: 1; }
+.gg-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; background: var(--color-gold); color: var(--color-void); font-family: var(--font-num); font-size: var(--fs-num); line-height: 1; }
 .gg-badge.quiet { background: var(--color-frame); color: var(--color-text); }
 /* skeleton: unlit cells with one gold cell scanning across, 12 frames a second */
 .gg-skeleton { height: 12px; background: linear-gradient(90deg, var(--color-gold) 0 12px, transparent 0) no-repeat, repeating-linear-gradient(90deg, var(--color-slot) 0 12px, transparent 12px 14px); /* glowgrid-allow: cells */
@@ -418,7 +424,7 @@ select.gg-input { appearance: none; padding-right: 30px; cursor: pointer;
 
 /* ---------- data ---------- */
 .gg-stat { background: var(--color-panel); padding: var(--spacing-3) var(--spacing-4); border: var(--frame) solid var(--color-frame); display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; }
-.gg-stat .gg-value { font-size: var(--fs-title); }
+.gg-stat .gg-value { font-size: var(--fs-big); }
 .gg-stat .gg-delta { font-family: var(--font-num); font-size: var(--fs-num); line-height: 1; color: var(--color-toxic); } .gg-stat .gg-delta.down { color: var(--color-health); }
 /* bar chart: columns grow from the baseline in steps */
 .gg-bars { display: flex; align-items: flex-end; gap: var(--spacing-1); height: 96px; border-bottom: var(--frame) solid var(--color-frame); }
@@ -430,7 +436,7 @@ select.gg-input { appearance: none; padding-right: 30px; cursor: pointer;
 .gg-calendar b { font-family: var(--font-tiny); font-weight: 400; font-size: var(--fs-tiny); letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-dim); padding: var(--spacing-1) 0; }
 .gg-calendar span { font-family: var(--font-num); font-size: var(--fs-num); line-height: 1; padding: var(--spacing-1) 0; color: var(--color-text); }
 .gg-calendar span.out { color: var(--color-frame); } .gg-calendar span.today { background: var(--color-gold); color: var(--color-void); }
-.gg-avatar { width: 32px; height: 32px; display: inline-grid; place-items: center; background: var(--color-slot); color: var(--color-gold); border: var(--frame) solid var(--color-frame); font-family: var(--font-pixel); font-weight: 700; font-size: var(--fs-body); flex: none; }
+.gg-avatar { width: 32px; height: 32px; display: inline-grid; place-items: center; background: var(--color-slot); color: var(--color-gold); border: var(--frame) solid var(--color-frame); font-family: var(--font-chrome); text-shadow: var(--pixel-bold); font-size: var(--fs-chrome); flex: none; }
 /* timeline: cells down a rail */
 .gg-timeline { list-style: none; margin: 0 0 0 5px; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: var(--spacing-3); box-shadow: inset 2px 0 0 var(--color-frame); }
 .gg-timeline li { position: relative; }

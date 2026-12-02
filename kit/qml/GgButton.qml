@@ -23,7 +23,8 @@ Item {
             id: lbl
             anchors.centerIn: parent
             text: root.text
-            font.weight: root.primary ? Font.DemiBold : Font.Normal
+            chrome: true
+            pixelBold: root.primary
             color: root.primary ? Glowgrid.voidColor : Glowgrid.text
         }
     }

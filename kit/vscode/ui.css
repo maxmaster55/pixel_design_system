@@ -34,9 +34,9 @@
 /*@end*/
 
 /*@font*/
-/* running text: Tiny5 across the workbench, ligatures off (pixel faces can join "fi" into one glyph) */
+/* UI chrome: Ark Pixel 12 at 12px across the workbench (one weight, so no faked bold), ligatures off (pixel faces can join "fi" into one glyph) */
 .monaco-workbench, .monaco-workbench.linux, .monaco-workbench.mac, .monaco-workbench.windows,
-.monaco-menu-container, .context-view, .monaco-dialog-box { font-family: "Tiny5", monospace !important; font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0 !important; }
+.monaco-menu-container, .context-view, .monaco-dialog-box { font-family: "Ark Pixel 12", monospace !important; font-size: 12px !important; font-synthesis: none !important; font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0 !important; }
 /*@end*/
 
 /*@labels*/
@@ -53,7 +53,7 @@
 /* values: the status bar is numbers and names of things, so VT323 */
 .monaco-workbench .part.statusbar, .monaco-workbench .part.statusbar .statusbar-item,
 .monaco-workbench .part.statusbar .statusbar-item a { font-family: "VT323", monospace !important; font-size: 20px !important; letter-spacing: 0 !important; }
-.monaco-workbench .monaco-count-badge, .monaco-workbench .badge-content { font-family: "VT323", monospace !important; font-size: 16px !important; }
+.monaco-workbench .monaco-count-badge, .monaco-workbench .badge-content { font-family: "VT323", monospace !important; font-size: 20px !important; }
 /*@end*/
 
 /*@motion*/

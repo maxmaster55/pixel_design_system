@@ -32,7 +32,8 @@ QML_COLOR = {"void": "voidColor"}
 QML_SIZE = {"frame": "frameWidth", "edge": "edgeWidth", "gauge": "gaugeHeight", "slot": "slotSize"}
 
 
-FONTS = {k: f'"{T["font"][k]["family"]}", monospace' for k in ("pixel", "num", "tiny")}
+FONT_KEYS = ("pixel", "chrome", "num", "tiny")
+FONTS = {k: f'"{T["font"][k]["family"]}", monospace' for k in FONT_KEYS}
 SIZES = ("frame", "edge", "bar-height", "gauge", "slot", "panel-pad", "gap")
 
 
@@ -46,9 +47,16 @@ def spacing():
 
 def web_css():
     lines = [f"/* {NOTE} */", "/* One palette, no themes. The colourful layer is the seeded world (core/noitaworld.js). */",
-             ":root {", "  color-scheme: dark;",
-             "  /* pixel faces can join \"fi\" into one glyph: ligatures are always off */",
-             f"  font-variant-ligatures: {T['font']['ligatures']};"]
+             "/* Ark Pixel is not on Google Fonts: it loads from this repo, relative to this file. */"]
+    for k in ("pixel", "chrome"):
+        f = T["font"][k]
+        lines.append(f'@font-face {{ font-family: "{f["family"]}"; src: url("../../{f["file"]}") format("woff2"); font-display: block; }}')
+    lines += [":root {", "  color-scheme: dark;",
+              "  /* pixel faces can join \"fi\" into one glyph: ligatures are always off */",
+              f"  font-variant-ligatures: {T['font']['ligatures']};",
+              "  /* Ark Pixel has one weight: never let the browser fake a bold */",
+              "  font-synthesis: none;",
+              f"  --pixel-bold: {T['font']['bold']};"]
     lines += [f"  --color-{k}: {v};" for k, v in colors().items()]
     lines += [f"  --font-{k}: {v};" for k, v in FONTS.items()]
     lines += [f"  --fs-{k}: {v}px;" for k, v in font_sizes().items()]
@@ -75,7 +83,7 @@ def qml():
              "pragma Singleton", "import QtQuick", "", "QtObject {"]
     lines += [f'    readonly property color {QML_COLOR.get(k, camel(k))}: "{v}"' for k, v in colors().items()]
     lines.append("")
-    lines += [f'    readonly property string {k}: "{T["font"][k]["family"]}"' for k in ("pixel", "num", "tiny")]
+    lines += [f'    readonly property string {k}: "{T["font"][k]["family"]}"' for k in FONT_KEYS]
     lines.append("")
     lines += [f"    readonly property int fs{k.title()}: {v}" for k, v in font_sizes().items()]
     s = T["ui"]["size"]
@@ -87,10 +95,10 @@ def qml():
 
 
 def rust():
-    lines = [f"// {NOTE}", "//! Glowgrid tokens: one palette, the three pixel fonts and the type sizes.", "", "#![allow(dead_code)]", ""]
+    lines = [f"// {NOTE}", "//! Glowgrid tokens: one palette, the pixel fonts and the type sizes.", "", "#![allow(dead_code)]", ""]
     lines += [f'pub const {k.upper().replace("-", "_")}: &str = "{v}";' for k, v in colors().items()]
     lines.append("")
-    lines += [f'pub const FONT_{k.upper()}: &str = "{T["font"][k]["family"]}";' for k in ("pixel", "num", "tiny")]
+    lines += [f'pub const FONT_{k.upper()}: &str = "{T["font"][k]["family"]}";' for k in FONT_KEYS]
     lines += [f"pub const FS_{k.upper()}: u32 = {v};" for k, v in font_sizes().items()]
     return "\n".join(lines) + "\n"
 

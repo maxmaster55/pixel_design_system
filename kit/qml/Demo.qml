@@ -11,7 +11,7 @@ Rectangle {
             width: 340; height: 150
             Column {
                 spacing: 10
-                GgText { text: "Connected"; font.weight: Font.Bold; font.pixelSize: Glowgrid.fsTitle }
+                GgText { text: "Connected"; chrome: true; pixelBold: true; font.pixelSize: Glowgrid.fsTitle }
                 Row { spacing: 12; GgLabel { text: "Address" } GgValue { text: "100.84.12.7" } }
                 Row {
                     spacing: 14

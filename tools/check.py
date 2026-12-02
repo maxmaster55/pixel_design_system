@@ -9,13 +9,16 @@ Exit status: 0 clean, 1 at least one error, 2 bad usage. Warnings do not fail th
 
 Rules
   radius         error    a corner radius other than 0
-  offset-shadow  error    a box-shadow or text-shadow moved off its element (an offset drop shadow); inset lines are fine
+  offset-shadow  error    a box-shadow or text-shadow moved off its element (an offset drop shadow); inset lines are fine,
+                          and so is the pixel bold, `text-shadow: 1px 0 0 currentColor`
   soft-shadow    error    a blurred shadow (frames and lines are spread-only: blur 0)
   blur           error    filter/backdrop-filter blur
   purple-focus   error    a purple colour on a focus or selection rule (focus is white-gold, `focus` token)
   gradient       warning  a CSS gradient (shade with dithers and stepped bands; hard-stop repeats are fine, silence with the marker)
   color          error    a hex colour that is not in tokens.json (the message names the nearest token)
-  font           warning  a font family other than Tiny5, VT323 and Silkscreen (and generic fallbacks)
+  font           warning  a font family other than Ark Pixel 10, Ark Pixel 12, VT323 and Silkscreen (and generic fallbacks)
+  ark-size       error    Ark Pixel text with a literal px size off its grid: 12/24 for Ark Pixel 12, 20/40/60 for Ark Pixel 10
+  ark-weight     error    Ark Pixel text with font-weight 600/700/bold: it has one weight, bold is the pixel-bold shadow
   ligatures      warning  a text root (html, body, :root, .gg, #root, window, *) sets a font but the file never turns ligatures off
   easing         warning  a transition over 300 ms, a one-shot animation over 1600 ms, or a transition eased without steps()
 A line containing `glowgrid-allow` is skipped. Standard library only.
@@ -29,7 +32,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXTS = {".css", ".scss", ".html", ".htm", ".qml", ".js", ".ts", ".tsx", ".jsx", ".rs", ".lua", ".kdl", ".conf", ".ini", ".toml", ".svg", ".vue", ".svelte"}
 STYLE_EXTS = {".css", ".scss", ".html", ".htm", ".vue", ".svelte"}
-FONTS = {"tiny5", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
+FONTS = {"ark pixel 10", "ark pixel 12", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
+# Ark Pixel cut -> the font sizes (px) that are whole multiples of its grid; --font-* names are the tokens.css variables
+ARK_SIZES = {"ark pixel 12": (12, 24), "ark pixel 10": (20, 40, 60)}
+ARK_VARS = {"var(--font-chrome)": "ark pixel 12", "var(--font-pixel)": "ark pixel 10"}
+PIXEL_BOLD = "1px 0 0 currentcolor"
 TEXT_ROOT = re.compile(r"(^|[\s,>])(html|body|:root|\.gg|#root|window|\*)(?=$|[\s,.:#\[{>])")
 
 
@@ -77,6 +84,8 @@ RE_RADIUS = re.compile(r"(border(?:-[a-z]+){0,2}-radius|geometry-corner-radius|(
 RE_SHADOW = re.compile(r"(box-shadow|text-shadow|-gtk-icon-shadow)\s*:\s*([^;{}]*)")
 RE_HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])")
 RE_FONT = re.compile(r"font-family\s*:\s*([^;{}]*)")
+RE_FONT_SIZE = re.compile(r"font-size\s*:\s*(\d*\.?\d+)px")
+RE_BOLD = re.compile(r"font-weight\s*:\s*(600|700|bold)\b")
 RE_TIME = re.compile(r"(transition|animation)(?:-duration)?\s*:\s*([^;{}]*)")
 RE_MS = re.compile(r"(\d*\.?\d+)(ms|s)\b")
 RE_SELECTOR = re.compile(r"([^{};]*)\{")
@@ -123,7 +132,7 @@ def check_text(path, text, pal):
                 add(n, "radius", "error", f"corner radius '{val}'. Glowgrid corners are square: use 0.")
 
         for m in RE_SHADOW.finditer(line):
-            if m.group(2).strip() in ("none", "") or "var(--" in m.group(2) and not re.search(r"\d|calc", m.group(2)):
+            if m.group(2).strip().lower().replace("!important", "").strip() in ("none", "", PIXEL_BOLD) or "var(--" in m.group(2) and not re.search(r"\d|calc", m.group(2)):
                 continue
             for part, inset, lens in shadow_parts(m.group(2)):
                 if len(lens) < 2:
@@ -159,7 +168,16 @@ def check_text(path, text, pal):
             for fam in m.group(1).split(","):
                 f = fam.replace("!important", "").strip().strip("\"'").lower()
                 if f and f not in FONTS:
-                    add(n, "font", "warning", f"font '{fam.strip()}'. The faces are Tiny5 (words), VT323 (numbers, code) and Silkscreen (tiny labels).")
+                    add(n, "font", "warning", f"font '{fam.strip()}'. The faces are Ark Pixel 10 and 12 (words), VT323 (numbers, code) and Silkscreen (tiny labels).")
+        # Ark Pixel text, judged only where the family and the size or weight share a line
+        first = m.group(1).split(",")[0].replace("!important", "").strip() if m else ""
+        ark = ARK_VARS.get(first, first.strip("\"'").lower())
+        if ark in ARK_SIZES:
+            for size in RE_FONT_SIZE.findall(line):
+                if float(size) not in ARK_SIZES[ark]:
+                    add(n, "ark-size", "error", f"{size}px on {ark.title()}. It is only crisp at {'/'.join(map(str, ARK_SIZES[ark]))} px.")
+            if RE_BOLD.search(line):
+                add(n, "ark-weight", "error", "bold weight on Ark Pixel. It has one weight: use text-shadow: 1px 0 0 currentColor.")
         if m and path.suffix in STYLE_EXTS and not turns_ligatures_off and TEXT_ROOT.search(selector):
             add(n, "ligatures", "warning", f"'{selector}' sets a font but this file never sets font-variant-ligatures: none (pixel faces can join \"fi\" into one glyph).")
 

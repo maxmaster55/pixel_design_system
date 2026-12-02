@@ -22,8 +22,9 @@ component file in `kit/qml`, or blank.
    dither or stepped bands.
 4. Gold is the one hot accent: at rest a surface has at most one gold thing. Material colours
    (health, mana, flight, toxic, fire, water, blood, polymorph) mark bars and states only.
-5. Type: Tiny5 for every word, VT323 for numbers, code, hostnames and dates, Silkscreen
-   8 px for tiny labels. Ligatures off.
+5. Type: Ark Pixel for every word (12 cut at 12/24 px for chrome and titles, 10 cut at 20/40/60 px for reading
+   text), VT323 for numbers, code, hostnames and dates, Silkscreen 8 px for tiny labels. Bold is the pixel
+   bold shadow, never font-weight. Ligatures off.
 6. The frame is the state: `frame` at rest, `frame-lit` on hover, `focus` (white-gold) when focused
    or selected. Never a second outline box, never purple.
 7. Motion is primary. Position and size ride springs drawn on the 2 px grid; colour and opacity

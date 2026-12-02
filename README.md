@@ -28,8 +28,8 @@ There are no themes. Type a seed and you get a world; the same seed always gives
 - **Gold** is the only hot accent. **Materials** (health, mana, flight, fire, water, toxic, blood,
   polymorph) mark bars, states and small markers.
 - **Focus** turns the frame itself white-gold. Never a second outline, never purple.
-- **Type:** Tiny5 for every word, VT323 for numbers and code, Silkscreen for tiny labels, at
-  8, 16, 20, 32 and 64 px. Ligatures off.
+- **Type:** Ark Pixel for every word (12 cut at 12 and 24 px, 10 cut at 20, 40 and 60 px), VT323 for numbers
+  and code, Silkscreen for tiny labels at 8 and 16 px. One weight: bold is a 1 px shadow. Ligatures off.
 - **Shape:** radius 0, no offset shadows, no blur, no gradients.
 - **Motion:** held steps on the 2 px grid. Things appear in place; hover hops 2 px, press sinks 2 px.
 
@@ -64,8 +64,8 @@ About 70 components in all, from buttons and toggles to slots, wand cards and se
 ## Quick start (web)
 
 ```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiny5:wght@400;600;700&family=Silkscreen&family=VT323&display=swap">
-<link rel="stylesheet" href="kit/web/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap">
+<link rel="stylesheet" href="kit/web/tokens.css">   <!-- also loads Ark Pixel from fonts/ArkPixel/ -->
 <link rel="stylesheet" href="kit/web/glowgrid-ui.css">
 <script src="kit/web/icons.js"></script>
 <script src="kit/web/glowgrid-ui.js"></script>
@@ -93,7 +93,7 @@ About 70 components in all, from buttons and toggles to slots, wand cards and se
 | [`tools/check.py`](tools/check.py) | Checks files against the rules: corners, offset shadows, blur, purple focus, gradients, off-palette colours, fonts, ligatures, motion. |
 | [`tools/build_single.py`](tools/build_single.py) | One self-contained HTML catalogue in `dist/`. |
 | [`tools/icons.py`](tools/icons.py) | Lists the icons and exports them as SVG. |
-| [`fonts/`](fonts/) | Tiny5, Silkscreen and VT323 as .ttf files, with their OFL licenses. |
+| [`fonts/`](fonts/) | Ark Pixel 10 and 12 (.otf and web .woff2 subsets), Silkscreen and VT323 (.ttf), with their OFL licenses. |
 | [`skills/glowgrid/SKILL.md`](skills/glowgrid/SKILL.md) | The rules packaged as a Claude skill. Copy the folder into a project's `.claude/skills/`. |
 
 ```sh
@@ -109,6 +109,7 @@ stylesheet from the kit (that stylesheet is being moved to the Noita look).
 
 ## Licenses
 
-The fonts are from Google Fonts under the SIL Open Font License 1.1 (`OFL.txt` in each folder): free
+The fonts (Ark Pixel from github.com/TakWolf/ark-pixel-font, Silkscreen and VT323 from Google Fonts) are under
+the SIL Open Font License 1.1 (`OFL.txt` in each folder): free
 to use, embed and bundle, not to sell on their own. Everything else is original work in this
 repository. Glowgrid captures the feel of Noita; it uses none of its sprites, fonts or UI assets.

@@ -29,15 +29,18 @@ QtObject {
     readonly property color polymorph: "#9a5cc6"
     readonly property color shadow: "#000000"
 
-    readonly property string pixel: "Tiny5"
+    readonly property string pixel: "Ark Pixel 10"
+    readonly property string chrome: "Ark Pixel 12"
     readonly property string num: "VT323"
     readonly property string tiny: "Silkscreen"
 
     readonly property int fsTiny: 8
-    readonly property int fsBody: 16
+    readonly property int fsChrome: 12
+    readonly property int fsBody: 20
     readonly property int fsNum: 20
-    readonly property int fsTitle: 32
-    readonly property int fsDisplay: 64
+    readonly property int fsTitle: 24
+    readonly property int fsBig: 40
+    readonly property int fsDisplay: 60
     readonly property int frameWidth: 2
     readonly property int edgeWidth: 2
     readonly property int barHeight: 44

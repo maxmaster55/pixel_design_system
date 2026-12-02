@@ -23,8 +23,9 @@ There are no themes, no theme switching and no paper or print layouts. Everythin
    yellow for warnings, toxic green for success and online. Never as big fills.
 5. **Every edge is a pixel step.** Radius 0. No blur, no gradients (dithers and stepped bands only),
    no offset drop shadows: a flat frame reads better.
-6. **Every word is pixel type.** Tiny5 for words, VT323 for numbers and code, Silkscreen for
-   tiny labels. Ligatures always off.
+6. **Every word is pixel type.** Ark Pixel for words (the 12 cut for UI chrome, the 10 cut for reading
+   text), VT323 for numbers and code, Silkscreen for tiny labels. Ligatures always off. Ark Pixel has one
+   weight: bold is a 1 px pixel-bold shadow, never font-weight 600/700.
 7. **Focus is the frame.** The focused or selected thing's own frame turns white-gold. No second
    outline box, never purple.
 8. **Things appear in place.** Motion is held steps on the 2 px grid. Nothing slides in from a side.
@@ -68,16 +69,22 @@ Frame and edge are 2 px. HUD bar 8 px tall inside its frame; inventory slot 40 p
 
 | Role | Face | Size | Notes |
 | --- | --- | --- | --- |
-| Display | Tiny5 700 | 64 px (`--fs-display`) | One per screen at most |
-| Title | Tiny5 700 | 32 px (`--fs-title`) | Section and panel titles |
-| Body, buttons, names | Tiny5 400/600 | 16 px (`--fs-body`), line height 1.4 | Every word |
-| Numbers, code, hostnames, dates | VT323 | 20 px (`--fs-num`) | Tabular figures |
+| Display | Ark Pixel 10 | 60 px (`--fs-display`), or 40 px | One per screen at most |
+| Title | Ark Pixel 12, pixel bold | 24 px (`--fs-title`) | Section and panel titles |
+| Body, messages, inputs | Ark Pixel 10 | 20 px (`--fs-body`), line height 1.4 | Reading text |
+| UI chrome: labels, buttons, tabs, names, small text | Ark Pixel 12 | 12 px (`--fs-chrome`), line height 1.5 | Names use pixel bold |
+| Numbers, code, hostnames, dates | VT323 | 20 px (`--fs-num`); 40 px (`--fs-big`) for stat values and clocks | Tabular figures |
 | Tiny labels | Silkscreen | 8 px (`--fs-tiny`) or 16 px | Upper case |
 
-Only these sizes: pixel faces stay crisp at them. Set `font-variant-ligatures: none` on the text
-root (the generated `tokens.css` does it on `:root`): pixel faces can join "fi" into a glyph that reads as
-"A". No text shadows. The faces are in [`fonts/`](fonts/) and on Google Fonts:
-`https://fonts.googleapis.com/css2?family=Tiny5:wght@400;600;700&family=Silkscreen&family=VT323&display=swap`.
+Only these sizes: pixel faces stay crisp at whole multiples of their grid (Ark Pixel 12 at 12 and 24 px,
+Ark Pixel 10 at 20, 40 and 60 px). Ark Pixel has one weight: never set font-weight 600/700 on it, set
+`font-synthesis: none` (the generated `tokens.css` does it on `:root`), and make bold with
+`text-shadow: var(--pixel-bold)` (`1px 0 0 currentColor`), the one text shadow allowed. Set
+`font-variant-ligatures: none` on the text root (the generated `tokens.css` does it on `:root`): pixel faces can join
+"fi" into a glyph that reads as "A". Ark Pixel is not on Google Fonts: web kits load
+`fonts/ArkPixel/*.woff2` with the `@font-face` rules in `tokens.css` (relative URLs), and the Google Fonts link
+carries only Silkscreen and VT323:
+`https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap`.
 
 ## 4. Shape and surfaces
 

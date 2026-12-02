@@ -1,7 +1,7 @@
 # Glowgrid desktop kit
 
 One look for the whole desktop: a 2 px grey frame on every window, a white-gold focus ring that lights up on the
-focused one, square corners, no drop shadows, Tiny5 / VT323 / Silkscreen, and a seeded Noita world as the
+focused one, square corners, no drop shadows, Ark Pixel / VT323 / Silkscreen, and a seeded Noita world as the
 wallpaper.
 
 | File | What it is |

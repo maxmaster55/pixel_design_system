@@ -58,7 +58,7 @@
         "glowgrid.ui.interfaceFont": {
           "type": "boolean",
           "default": true,
-          "description": "Use Tiny5 for the interface."
+          "description": "Use Ark Pixel 12 for the interface."
         },
         "glowgrid.ui.pixelLabels": {
           "type": "boolean",
