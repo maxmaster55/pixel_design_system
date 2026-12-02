@@ -4,7 +4,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property color void: "#0b0a0e"
+    readonly property color voidColor: "#0b0a0e"
     readonly property color wall: "#17141b"
     readonly property color panel: "#0f0e12"
     readonly property color slot: "#1d1a20"
@@ -38,11 +38,11 @@ QtObject {
     readonly property int fsNum: 20
     readonly property int fsTitle: 32
     readonly property int fsDisplay: 64
-    readonly property int frame: 2
-    readonly property int edge: 2
+    readonly property int frameWidth: 2
+    readonly property int edgeWidth: 2
     readonly property int barHeight: 44
-    readonly property int gauge: 8
-    readonly property int slot: 40
+    readonly property int gaugeHeight: 8
+    readonly property int slotSize: 40
     readonly property int panelPad: 12
     readonly property int gap: 8
     readonly property int pressMs: 80

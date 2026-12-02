@@ -10,30 +10,23 @@ canvas and scaled up with nearest neighbour. Standard library only.
 
 Grid legend
     .  transparent (becomes outline when it touches a body pixel)
-    #  text         d  text-soft     x  forced outline (bg)
-    h  accent-hot   o  accent        e  accent-deep     s  stone
-    g  glow-1       m  glow-2        c  glow-3          r  alert
+    #  text         d  text-dim      x  forced outline (the black edge line)
+    h  focus        o  gold          e  earth-4         s  frame
+    g  toxic        m  polymorph     c  mana            r  health
+The colours come from palette.json, which tools/build_tokens.py writes from tokens.json.
 """
 import argparse
+import json
 import os
 import struct
 import subprocess
 import sys
 import zlib
+from pathlib import Path
 
-PALETTE = {
-    "#": (0xE9, 0xDE, 0xF0),  # text
-    "d": (0xA4, 0x93, 0xB0),  # text-soft
-    "x": (0x0B, 0x07, 0x14),  # bg (outline)
-    "h": (0xFF, 0xD3, 0x6B),  # accent-hot
-    "o": (0xFF, 0x8A, 0x2A),  # accent
-    "e": (0xB2, 0x4D, 0x0A),  # accent-deep
-    "s": (0x5A, 0x3D, 0x52),  # stone ramp
-    "g": (0x7C, 0xF3, 0x6B),  # glow-1
-    "m": (0xE9, 0x4B, 0xD6),  # glow-2
-    "c": (0x4B, 0xC6, 0xE9),  # glow-3
-    "r": (0xFF, 0x5F, 0x5F),  # alert
-}
+_PALETTE = json.loads((Path(__file__).resolve().parent / "palette.json").read_text())
+PALETTE = {g: tuple(bytes.fromhex(h[1:])) for g, h in _PALETTE["glyphs"].items()}
+SHEET_BACKGROUNDS = [tuple(bytes.fromhex(h[1:])) for h in _PALETTE["sheet"]]  # dark half, light half
 OUTLINE = "x"
 CANVAS = 16
 # nominal cursor size -> integer scale of the 16x16 canvas. The image is a
@@ -681,7 +674,7 @@ def build_sheet(path, scale=4, cols=10):
     nrows = -(-len(tiles) // cols)
     w, h = cols * cell, nrows * cell
     rows = []
-    for bg in ((0x17, 0x0D, 0x24), (0xF4, 0xEF, 0xF6)):
+    for bg in SHEET_BACKGROUNDS:
         img = [[bg] * w for _ in range(h)]
         for i, cv in enumerate(tiles):
             ox, oy = (i % cols) * cell + 1, (i // cols) * cell + 1

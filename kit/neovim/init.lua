@@ -34,13 +34,6 @@ o.guicursor = "n-v-c-sm:block-blinkwait500-blinkon500-blinkoff500,i-ci-ve:ver25-
 
 vim.cmd.colorscheme("glowgrid")
 
--- re-read the palette when the desktop theme changes (glowgrid-theme ember|forge|frost)
-local theme_file = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/glowgrid/theme"
-local watcher = vim.uv.new_fs_event()
-if watcher and vim.uv.fs_stat(theme_file) then
-  watcher:start(theme_file, {}, vim.schedule_wrap(function() vim.cmd.colorscheme("glowgrid") end))
-end
-
 -- ---- status line: mode cell, file, then values on the right, as on the desktop bar ----
 local modes = {
   n = { "NORMAL", "GlowgridMode" }, i = { "INSERT", "GlowgridModeInsert" }, v = { "VISUAL", "GlowgridModeVisual" },

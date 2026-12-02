@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate every platform's token file, and the world generator's biome table, from tokens.json.
+"""Generate every platform's token file (and the colour blocks inside the Neovim scheme and the world generator) from tokens.json.
 
     python3 tools/build_tokens.py           write the generated files
     python3 tools/build_tokens.py --check   exit 1 if any generated file is out of date
 
-Never edit the generated files (or the marked block in core/noitaworld.js) by hand:
+Never edit the generated files (or the `<generated: ...>` blocks in core/noitaworld.js and the Neovim scheme) by hand:
 change tokens.json and run this again. Uses only the Python standard library.
 """
 import json
@@ -25,6 +25,11 @@ def colors():
 def camel(k):
     parts = k.split("-")
     return parts[0] + "".join(p.title() for p in parts[1:])
+
+
+# QML properties share one namespace, and `void` is a reserved word: rename what would clash
+QML_COLOR = {"void": "voidColor"}
+QML_SIZE = {"frame": "frameWidth", "edge": "edgeWidth", "gauge": "gaugeHeight", "slot": "slotSize"}
 
 
 FONTS = {k: f'"{T["font"][k]["family"]}", monospace' for k in ("pixel", "num", "tiny")}
@@ -68,13 +73,13 @@ def gtk_css():
 def qml():
     lines = [f"// {NOTE}", "// Glowgrid tokens for Qt Quick / Quickshell. One palette; the world layer is drawn separately.",
              "pragma Singleton", "import QtQuick", "", "QtObject {"]
-    lines += [f'    readonly property color {camel(k)}: "{v}"' for k, v in colors().items()]
+    lines += [f'    readonly property color {QML_COLOR.get(k, camel(k))}: "{v}"' for k, v in colors().items()]
     lines.append("")
     lines += [f'    readonly property string {k}: "{T["font"][k]["family"]}"' for k in ("pixel", "num", "tiny")]
     lines.append("")
     lines += [f"    readonly property int fs{k.title()}: {v}" for k, v in font_sizes().items()]
     s = T["ui"]["size"]
-    lines += [f"    readonly property int {camel(k)}: {s[k]['value']}" for k in SIZES]
+    lines += [f"    readonly property int {QML_SIZE.get(k, camel(k))}: {s[k]['value']}" for k in SIZES]
     m = T["ui"]["motion"]
     lines += [f"    readonly property int {k}Ms: {m[k]['ms']}" for k in ("press", "toggle", "appear", "move")]
     lines.append("}")
@@ -143,6 +148,48 @@ def noctalia():
     return json.dumps({"dark": d, "light": d}, indent=2) + "\n"
 
 
+def fuzzel():
+    """The whole fuzzel config: colours are RRGGBBAA without '#'."""
+    c = {k: v.lstrip("#") + "ff" for k, v in colors().items()}
+    rows = [("background", "panel"), ("text", "text"), ("prompt", "gold"), ("input", "focus"), ("match", "gold"),
+            ("placeholder", "text-dim"), ("counter", "text-dim"), ("selection", "earth-2"), ("selection-text", "focus"),
+            ("selection-match", "gold"), ("border", "frame")]
+    return (f"# {NOTE}\n# Glowgrid for fuzzel: copy to ~/.config/fuzzel/fuzzel.ini\n"
+            f"[main]\nfont={T['font']['pixel']['family']}:size={T['fontSize']['body']}\nprompt=\"> \"\n\n[colors]\n"
+            + "".join(f"{k}={c[v]}\n" for k, v in rows)
+            + f"\n[border]\nwidth={T['ui']['size']['frame']['value']}\nradius=0\n")
+
+
+def lua_palette():
+    """The Neovim colour scheme's palette: token colours and the 16 terminal colours (ANSI order, normal then bright)."""
+    t = terminal()
+    ansi_all = ansi(t, "normal") + ansi(t, "bright")
+    return ("-- <generated: palette> " + NOTE + "\nlocal c = {\n"
+            + "".join(f'  {k.replace("-", "_")} = "{v}",\n' for k, v in colors().items())
+            + "}\nlocal ansi = { " + ", ".join(f'"{x}"' for x in ansi_all) + " }\n-- </generated: palette>\n")
+
+
+# glyph in kit/cursor/build.py's art grids -> token colour
+CURSOR_GLYPHS = {"#": "text", "d": "text-dim", "x": "shadow", "h": "focus", "o": "gold", "e": "earth-4", "s": "frame",
+                 "g": "toxic", "m": "polymorph", "c": "mana", "r": "health"}
+
+
+def cursor_palette():
+    c = colors()
+    return json.dumps({"glyphs": {g: c[k] for g, k in CURSOR_GLYPHS.items()}, "sheet": [c["void"], c["text"]]}, indent=2) + "\n"
+
+
+# ---------- generated blocks inside hand-written files ----------
+def splice(rel, name, block):
+    """The file with the `<generated: name>` ... `</generated: name>` block replaced by `block`."""
+    text = (ROOT / rel).read_text()
+    start = text.index(f"<generated: {name}>")
+    start = text.rindex("\n", 0, start) + 1
+    tail = f"</generated: {name}>"
+    end = text.index("\n", text.index(tail)) + 1
+    return text[:start] + block + text[end:]
+
+
 # ---------- the world generator's biome table ----------
 WORLD_FILE = "core/noitaworld.js"
 WORLD_BEGIN = "// <generated: world> " + NOTE + " (world)\n"
@@ -177,9 +224,7 @@ def world_block():
 
 
 def world_js():
-    text = (ROOT / WORLD_FILE).read_text()
-    start, end = text.index(WORLD_BEGIN), text.index(WORLD_END) + len(WORLD_END)
-    return text[:start] + world_block() + text[end:]
+    return splice(WORLD_FILE, "world", world_block())
 
 
 def outputs():
@@ -198,7 +243,9 @@ def outputs():
                 "  document.querySelectorAll('[data-gg-icon]').forEach(e => { e.outerHTML = ggIcon(e.dataset.ggIcon, +(e.dataset.cell || 2)); }));\n")
     return {"kit/web/tokens.css": web_css(), "kit/web/icons.js": icons_js, "kit/qml/Glowgrid.qml": qml(), "kit/rust/tokens.rs": rust(),
             "kit/gtk4/tokens.css": gtk_css(), "kit/terminal/kitty.conf": kitty(), "kit/terminal/console.txt": console(),
-            "kit/terminal/glowgrid.json": terminal_json(), "kit/noctalia/glowgrid.json": noctalia(), WORLD_FILE: world_js()}
+            "kit/terminal/glowgrid.json": terminal_json(), "kit/noctalia/glowgrid.json": noctalia(), "kit/desktop/fuzzel.ini": fuzzel(),
+            "kit/neovim/colors/glowgrid.lua": splice("kit/neovim/colors/glowgrid.lua", "palette", lua_palette()),
+            "kit/cursor/palette.json": cursor_palette(), WORLD_FILE: world_js()}
 
 
 def main():

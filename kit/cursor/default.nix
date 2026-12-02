@@ -17,7 +17,10 @@ stdenvNoCC.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = ./build.py;
+    fileset = lib.fileset.unions [
+      ./build.py
+      ./palette.json
+    ];
   };
 
   nativeBuildInputs = [
