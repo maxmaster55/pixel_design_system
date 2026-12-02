@@ -70,6 +70,8 @@ customCSS: |
   * { backdrop-filter: none !important; }
   img, canvas, svg { image-rendering: pixelated; }
 
+  /* No ligatures: Pixelify joins "fi"/"fl" into one glyph that reads as "A". */
+  *, *::before, *::after { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "calt" 0 !important; }
   body, #root { font-family: "Pixelify Sans", ui-monospace, monospace; background-color: var(--np-void); -webkit-font-smoothing: none; }
   /* Cave wall: sparse 2px flecks on an 8px grid, no gradients. */
   main {
@@ -77,7 +79,7 @@ customCSS: |
   }
 
   /* Titles: warm white, hard 2px black + 2px earth drop. Gold is kept for the one hot thing. */
-  h1, h2, h3 { font-family: "Pixelify Sans", monospace; font-weight: 700; color: var(--np-text); text-shadow: 2px 2px 0 #000, 4px 4px 0 #241b17; }
+  h1, h2, h3 { font-family: "Pixelify Sans", monospace; font-weight: 700; color: var(--np-text); text-shadow: none; }
   [data-slot="sidebar-group-label"], [data-slot="timeline-timestamp"], [data-slot="tooltip-label"], th {
     font-family: "Silkscreen", monospace; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--np-dim);
   }
@@ -87,7 +89,7 @@ customCSS: |
     font-family: "VT323", ui-monospace, monospace !important;
   }
   code, pre, kbd, samp, .font-mono { font-size: 1.2em; }
-  pre { background: var(--np-slot) !important; border: 2px solid var(--np-frame) !important; box-shadow: inset 2px 2px 0 0 #000, 0 0 0 2px #000; }
+  pre { background: var(--np-slot) !important; border: 2px solid var(--np-frame) !important; box-shadow: none; }
   :not(pre) > code { color: var(--np-gold); background: var(--np-slot); padding: 0 0.3em; border: 2px solid #2e2a33; }
   pre code { color: var(--np-text); background: transparent; border: 0; }
   a { color: var(--np-mana); text-decoration-thickness: 2px; }
@@ -99,13 +101,13 @@ customCSS: |
   [data-slot="dialog-content"], [data-slot="select-content"], [data-slot="sheet-content"], [role="menu"], [role="listbox"] {
     background: var(--np-panel) !important;
     border: 2px solid var(--np-frame) !important;
-    box-shadow: 0 0 0 2px #000, 4px 4px 0 2px #000 !important;
+    box-shadow: none !important;
   }
   [data-slot="tool-block"]:hover, [data-slot="code-card"]:hover { border-color: var(--np-frame-lit) !important; }
-  [data-slot="tooltip-content"] { background: var(--np-panel) !important; color: var(--np-text) !important; border: 2px solid var(--np-frame-lit) !important; box-shadow: 0 0 0 2px #000 !important; }
+  [data-slot="tooltip-content"] { background: var(--np-panel) !important; color: var(--np-text) !important; border: 2px solid var(--np-frame-lit) !important; box-shadow: none !important; }
 
   /* Sidebar and status bar: HUD strips with a black seam. */
-  [data-slot="sidebar"], [data-slot="sidebar-container"] { box-shadow: inset -2px 0 0 0 var(--np-frame), 2px 0 0 0 #000; }
+  [data-slot="sidebar"], [data-slot="sidebar-container"] { box-shadow: inset -2px 0 0 0 var(--np-frame); }
   [data-slot="statusbar"] { box-shadow: inset 0 2px 0 0 var(--np-frame); font-size: 1.1rem; color: #a39ea6; }
   /* Session rows: the active one is gold text with a white-gold bar, like the selected slot. */
   [data-slot="sidebar-menu-button"]:hover { background: var(--np-slot) !important; }
@@ -117,13 +119,11 @@ customCSS: |
   [data-slot="composer-surface"] {
     background: var(--np-slot) !important;
     border: 2px solid var(--np-frame) !important;
-    box-shadow: inset 2px 2px 0 0 #000, 0 0 0 2px #000 !important;
+    box-shadow: none !important;
+    outline: none !important;
   }
-  [data-slot="composer-surface"]:focus-within {
-    border-color: var(--np-frame-lit) !important;
-    outline: 2px solid var(--np-focus); outline-offset: 2px;
-    animation: np-focus-snap 120ms steps(2, end) both;
-  }
+  /* Focus: the frame itself lights white-gold. No second outline box around it. */
+  [data-slot="composer-surface"]:focus-within { border-color: var(--np-focus) !important; outline: none !important; box-shadow: none !important; }
   textarea, input, [contenteditable="true"] { caret-color: var(--np-focus); }
   input, select, textarea, [data-slot="select-trigger"], [data-slot="sidebar-input"], [data-slot="command-input-wrapper"] {
     background: var(--np-slot); border-color: var(--np-frame) !important;
@@ -143,11 +143,11 @@ customCSS: |
   }
   /* Round white action buttons (send / voice) become gold pixel slabs. */
   [data-slot="composer-surface"] button.bg-foreground {
-    background: var(--np-gold) !important; color: #0b0a0e !important; box-shadow: inset -2px -2px 0 0 #9a7420, 0 0 0 2px #000 !important;
+    background: var(--np-gold) !important; color: #0b0a0e !important; box-shadow: none !important;
   }
   [data-slot="composer-surface"] button.bg-foreground:hover { background: var(--np-focus) !important; }
   [data-slot="composer-send-target"] button:not(:disabled), button.bg-primary, button.bg-midground {
-    background: var(--np-gold) !important; color: #0b0a0e !important; box-shadow: inset -2px -2px 0 0 #9a7420, 0 0 0 2px #000 !important;
+    background: var(--np-gold) !important; color: #0b0a0e !important; box-shadow: none !important;
   }
 
   /* Tabs and switches. */
