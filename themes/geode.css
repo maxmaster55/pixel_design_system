@@ -1,8 +1,0 @@
-/* Geode theme: a violet crystal cavern. One isometric crystal cube (a sealed module) with a lit memory grid,
-   crystal spikes on the walls, a pool of violet light, warm hex-digit sparks as counter-light.
-   Pair with themes/geode.js for the art. Applies to :root when loaded, or to any element with data-theme="geode". */
-:root, [data-theme="geode"]{
-  --accent:#9b7bff; --accent-hot:#d9ccff; --accent-deep:#4f35c2; --accent-halo:rgba(155,123,255,.5); --title-shadow:#1d0f4a;
-  --glow-1:#b9a6ff; --glow-2:#efe9ff; --glow-3:#ffd36b;
-  --tint-accent:#f1edff;
-}
