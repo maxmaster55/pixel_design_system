@@ -41,3 +41,6 @@ LICENSE
   not sell the fonts by themselves.
   Sources: github.com/TakWolf/ark-pixel-font (Ark Pixel, proportional Latin cuts),
   github.com/google/fonts (ofl/silkscreen, ofl/vt323).
+
+  Hermes chat text (messages, composer)  Fusion Pixel 8  FusionPixel/   16 px
+  (8px cut of the Ark Pixel family by the same author, github.com/TakWolf/fusion-pixel-font, OFL)
