@@ -1,0 +1,194 @@
+# Noita Pixel skin (CLI/TUI + Hermes Desktop/Webapp chat window).
+# Source of truth: Doop canvas ihzoT59BsN "Glowgrid -> Noita" (style guide "noita-pixel", frame 04 Hermes chat)
+# and github.com/maxmaster55/pixel_design_system. Dark neutral HUD chrome, warm-white pixel text,
+# gold as the one hot accent, pale white-gold focus with a 2px gap, materials only on states.
+name: noita-pixel
+description: "Noita pixel HUD: near-black panels, thin grey pixel frames, gold accent, white-gold focus"
+
+colors:
+  background: "#0b0a0e"
+  ui_text: "#e9e5dc"
+  ui_accent: "#e8b83c"
+  ui_border: "#5d5862"
+  ui_label: "#e8b83c"
+  ui_ok: "#86c43a"
+  ui_error: "#b8352b"
+  ui_warn: "#f07a22"
+  banner_border: "#5d5862"
+  banner_title: "#e8b83c"
+  banner_accent: "#e8b83c"
+  banner_dim: "#8f8a84"
+  banner_text: "#e9e5dc"
+  prompt: "#e9e5dc"
+  input_rule: "#5d5862"
+  response_border: "#5d5862"
+  status_bar_bg: "#0f0e12"
+  status_bar_text: "#a39ea6"
+  status_bar_strong: "#e8b83c"
+  status_bar_dim: "#8f8a84"
+  status_bar_good: "#86c43a"
+  status_bar_warn: "#f07a22"
+  status_bar_bad: "#b8352b"
+  status_bar_critical: "#7e1420"
+  session_label: "#e8b83c"
+  session_border: "#8f8a84"
+  completion_menu_bg: "#1d1a20"
+  completion_menu_current_bg: "#2a2630"
+  selection_bg: "#3a3220"
+  shell_dollar: "#3f86d6"
+  voice_status_bg: "#0f0e12"
+
+customCSS: |
+  @import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Silkscreen&family=VT323&display=swap");
+
+  /* Tokens from the Doop canvas. Focus is pale white-gold, never the accent mixed into grey. */
+  :root:root {
+    --np-void: #0b0a0e; --np-wall: #17141b; --np-panel: #0f0e12; --np-slot: #1d1a20;
+    --np-frame: #5d5862; --np-frame-lit: #a39ea6; --np-text: #e9e5dc; --np-dim: #8f8a84;
+    --np-focus: #f3e9c6; --np-gold: #e8b83c; --np-mana: #3f86d6; --np-toxic: #86c43a;
+    --np-health: #b8352b; --np-fire: #f07a22;
+    --dt-font-sans: "Pixelify Sans", ui-monospace, monospace !important;
+    --dt-font-mono: "VT323", ui-monospace, monospace !important;
+    --dt-font-kbd: "Silkscreen", ui-monospace, monospace !important;
+    --dt-composer-ring: #f3e9c6 !important;
+    --dt-ring: #f3e9c6 !important;
+    --dt-card: #0f0e12 !important;
+    --dt-popover: #0f0e12 !important;
+    --dt-input: #1d1a20 !important;
+    --dt-input-bg: #1d1a20 !important;
+    --dt-input-border: #5d5862 !important;
+    --dt-border: #2e2a33 !important;
+    --dt-sidebar-bg: #0f0e12 !important;
+    --dt-sidebar-border: #5d5862 !important;
+    --dt-user-bubble: #17141b !important;
+    --dt-user-bubble-border: #5d5862 !important;
+    --dt-scrollbar-thumb: #5d5862 !important;
+  }
+
+  /* Hard pixels: nothing rounded, blurred or smoothly scaled. */
+  *, *::before, *::after { border-radius: 0 !important; }
+  * { backdrop-filter: none !important; }
+  img, canvas, svg { image-rendering: pixelated; }
+
+  body, #root { font-family: "Pixelify Sans", ui-monospace, monospace; background-color: var(--np-void); -webkit-font-smoothing: none; }
+  /* Cave wall: sparse 2px flecks on an 8px grid, no gradients. */
+  main {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%2317141b'/%3E%3Crect x='4' y='6' width='2' height='2' fill='%23120f15'/%3E%3C/svg%3E");
+  }
+
+  /* Titles: warm white, hard 2px black + 2px earth drop. Gold is kept for the one hot thing. */
+  h1, h2, h3 { font-family: "Pixelify Sans", monospace; font-weight: 700; color: var(--np-text); text-shadow: 2px 2px 0 #000, 4px 4px 0 #241b17; }
+  [data-slot="sidebar-group-label"], [data-slot="timeline-timestamp"], [data-slot="tooltip-label"], th {
+    font-family: "Silkscreen", monospace; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--np-dim);
+  }
+
+  /* Numbers, code, tool output: VT323 at game-UI size. */
+  code, pre, kbd, samp, .font-mono, [data-slot="statusbar"], [data-slot="context-usage-panel"] {
+    font-family: "VT323", ui-monospace, monospace !important;
+  }
+  code, pre, kbd, samp, .font-mono { font-size: 1.2em; }
+  pre { background: var(--np-slot) !important; border: 2px solid var(--np-frame) !important; box-shadow: inset 2px 2px 0 0 #000, 0 0 0 2px #000; }
+  :not(pre) > code { color: var(--np-gold); background: var(--np-slot); padding: 0 0.3em; border: 2px solid #2e2a33; }
+  pre code { color: var(--np-text); background: transparent; border: 0; }
+  a { color: var(--np-mana); text-decoration-thickness: 2px; }
+  a:hover { color: var(--np-gold); }
+
+  /* HUD panels: near-black fill, 2px grey frame, 2px black outer line. */
+  [data-slot="tool-block"], [data-slot="code-card"], [data-slot="connector-card"], [data-slot="tool-approval-card"],
+  [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"],
+  [data-slot="dialog-content"], [data-slot="select-content"], [data-slot="sheet-content"], [role="menu"], [role="listbox"] {
+    background: var(--np-panel) !important;
+    border: 2px solid var(--np-frame) !important;
+    box-shadow: 0 0 0 2px #000, 4px 4px 0 2px #000 !important;
+  }
+  [data-slot="tool-block"]:hover, [data-slot="code-card"]:hover { border-color: var(--np-frame-lit) !important; }
+  [data-slot="tooltip-content"] { background: var(--np-panel) !important; color: var(--np-text) !important; border: 2px solid var(--np-frame-lit) !important; box-shadow: 0 0 0 2px #000 !important; }
+
+  /* Sidebar and status bar: HUD strips with a black seam. */
+  [data-slot="sidebar"], [data-slot="sidebar-container"] { box-shadow: inset -2px 0 0 0 var(--np-frame), 2px 0 0 0 #000; }
+  [data-slot="statusbar"] { box-shadow: inset 0 2px 0 0 var(--np-frame); font-size: 1.1rem; color: #a39ea6; }
+  /* Session rows: the active one is gold text with a white-gold bar, like the selected slot. */
+  [data-slot="sidebar-menu-button"]:hover { background: var(--np-slot) !important; }
+  [data-slot="sidebar-menu-button"][data-active="true"], [data-slot="sidebar-menu-button"][aria-current="page"] {
+    background: var(--np-slot) !important; color: var(--np-gold) !important; box-shadow: inset 4px 0 0 0 var(--np-focus);
+  }
+
+  /* Composer: an inventory well. Focus = pale white-gold outline with a 2px gap, snapped in 2 steps. */
+  [data-slot="composer-surface"] {
+    background: var(--np-slot) !important;
+    border: 2px solid var(--np-frame) !important;
+    box-shadow: inset 2px 2px 0 0 #000, 0 0 0 2px #000 !important;
+  }
+  [data-slot="composer-surface"]:focus-within {
+    border-color: var(--np-frame-lit) !important;
+    outline: 2px solid var(--np-focus); outline-offset: 2px;
+    animation: np-focus-snap 120ms steps(2, end) both;
+  }
+  textarea, input, [contenteditable="true"] { caret-color: var(--np-focus); }
+  input, select, textarea, [data-slot="select-trigger"], [data-slot="sidebar-input"], [data-slot="command-input-wrapper"] {
+    background: var(--np-slot); border-color: var(--np-frame) !important;
+  }
+  input::placeholder, textarea::placeholder { color: #6f6a73; }
+
+  /* Focus everywhere: the selected-slot outline. */
+  :focus-visible { outline: 2px solid var(--np-focus) !important; outline-offset: 2px !important; box-shadow: none !important; animation: np-focus-snap 120ms steps(2, end) both; }
+
+  /* Buttons: hop 2px on hover, sink 2px on press, all in whole pixels. */
+  button, [role="button"] { transition: none !important; }
+  button:not([role="tab"]):not([role="switch"]):not(:disabled):hover, [role="button"]:hover { transform: translateY(-2px); }
+  button:not([role="tab"]):not([role="switch"]):active:not(:disabled), [role="button"]:active { transform: translateY(2px); }
+  /* The editor inside the composer must not draw a second ring: the surface owns focus. */
+  [data-slot="composer-surface"] :focus-visible, [data-slot="composer-rich-input"]:focus, [data-slot="composer-rich-input"] :focus {
+    outline: none !important; animation: none !important;
+  }
+  /* Round white action buttons (send / voice) become gold pixel slabs. */
+  [data-slot="composer-surface"] button.bg-foreground {
+    background: var(--np-gold) !important; color: #0b0a0e !important; box-shadow: inset -2px -2px 0 0 #9a7420, 0 0 0 2px #000 !important;
+  }
+  [data-slot="composer-surface"] button.bg-foreground:hover { background: var(--np-focus) !important; }
+  [data-slot="composer-send-target"] button:not(:disabled), button.bg-primary, button.bg-midground {
+    background: var(--np-gold) !important; color: #0b0a0e !important; box-shadow: inset -2px -2px 0 0 #9a7420, 0 0 0 2px #000 !important;
+  }
+
+  /* Tabs and switches. */
+  [data-slot="tabs-trigger"][data-state="active"], [role="tab"][aria-selected="true"] { color: var(--np-text); box-shadow: inset 0 2px 0 0 var(--np-gold); background: var(--np-panel); }
+  [data-slot="switch"] { border: 2px solid var(--np-frame) !important; background: var(--np-slot) !important; }
+  [data-slot="switch"][data-state="checked"] { background: #3a3220 !important; }
+  [data-slot="switch-thumb"] { background: var(--np-frame-lit) !important; transition: transform 100ms steps(2, end) !important; }
+  [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] { background: var(--np-gold) !important; }
+
+  /* Menus: highlighted row = slot fill + gold text. */
+  [data-slot="dropdown-menu-item"][data-highlighted], [data-slot="select-item"][data-highlighted],
+  [role="menuitem"]:hover, [role="option"][aria-selected="true"] { background: var(--np-slot) !important; color: var(--np-gold) !important; }
+
+  /* Progress = a mana bar: stepped liquid with a lighter top lip. */
+  [role="progressbar"] { background: #000 !important; border: 2px solid var(--np-frame); }
+  [role="progressbar"] > * { background-color: var(--np-mana) !important; box-shadow: inset 0 2px 0 0 #7fb2ec; }
+
+  /* Things appear in place (stepped reveal + 2px hop), never slide in from the side. */
+  [data-slot="tool-block"], [data-slot="tool-approval-card"], [data-slot="dropdown-menu-content"], [data-slot="dialog-content"] {
+    animation: np-appear 180ms steps(3, end) both;
+  }
+  /* Running tool: a sand-pour sweep along the bottom edge. */
+  [data-slot="tool-progress"] {
+    background-image: repeating-linear-gradient(90deg, var(--np-gold) 0 2px, transparent 2px 6px);
+    background-size: 24px 2px; background-repeat: repeat-x; background-position: 0 100%;
+    animation: np-pour 500ms steps(6, end) infinite;
+  }
+  @keyframes np-appear { 0% { opacity: 0; transform: translateY(2px); } 100% { opacity: 1; transform: none; } }
+  @keyframes np-focus-snap { 0% { outline-offset: 4px; } 100% { outline-offset: 2px; } }
+  @keyframes np-pour { to { background-position: 24px 100%; } }
+
+  ::selection { background: var(--np-gold); color: #0b0a0e; }
+  hr, [data-slot="separator"] { border-color: #2e2a33; }
+
+  /* Square scrollbars in HUD grey. */
+  * { scrollbar-color: var(--np-frame) var(--np-void); scrollbar-width: thin; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--np-void); }
+  ::-webkit-scrollbar-thumb { background: var(--np-frame); border: 2px solid var(--np-void); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+    button:hover, button:active, [role="button"]:hover, [role="button"]:active { transform: none !important; }
+  }

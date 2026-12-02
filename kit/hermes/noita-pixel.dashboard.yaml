@@ -1,0 +1,187 @@
+# Noita Pixel theme for the Hermes dashboard. Twin of skins/noita-pixel.yaml.
+# Source: Doop canvas ihzoT59BsN (style guide "noita-pixel"): dark neutral HUD, gold accent, white-gold focus.
+name: noita-pixel
+label: Noita Pixel
+description: Noita pixel HUD - near-black panels, grey pixel frames, gold accent, white-gold focus
+
+palette:
+  background:
+    hex: "#0b0a0e"
+    alpha: 1.0
+  midground:
+    hex: "#e9e5dc"
+    alpha: 1.0
+  foreground:
+    hex: "#e8b83c"
+    alpha: 0.0
+  warmGlow: "rgba(232, 184, 60, 0.06)"
+  noiseOpacity: 0
+
+typography:
+  fontSans: '"Pixelify Sans", ui-monospace, monospace'
+  fontMono: '"VT323", ui-monospace, monospace'
+  fontDisplay: '"Pixelify Sans", monospace'
+  fontUrl: "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Silkscreen&family=VT323&display=swap"
+  baseSize: "15px"
+  lineHeight: "1.5"
+  letterSpacing: "0"
+
+layout:
+  radius: "0"
+  density: comfortable
+
+layoutVariant: standard
+
+componentStyles:
+  card:
+    background: "#0f0e12"
+    boxShadow: "inset 2px 2px 0 0 #5d5862, inset -2px -2px 0 0 #000000, 0 0 0 2px #000000, 4px 4px 0 2px #000000"
+  header:
+    background: "#0f0e12"
+    boxShadow: "inset 0 -2px 0 0 #5d5862, 0 2px 0 0 #000000"
+  sidebar:
+    background: "#0f0e12"
+    boxShadow: "inset -2px 0 0 0 #5d5862, 2px 0 0 0 #000000"
+  footer:
+    background: "#0f0e12"
+  tab:
+    background: "transparent"
+  badge:
+    boxShadow: "inset 0 0 0 2px #5d5862"
+  progress:
+    background: "#1d1a20"
+
+colorOverrides:
+  card: "#0f0e12"
+  cardForeground: "#e9e5dc"
+  popover: "#1d1a20"
+  popoverForeground: "#e9e5dc"
+  primary: "#e8b83c"
+  primaryForeground: "#0b0a0e"
+  secondary: "#1d1a20"
+  secondaryForeground: "#e9e5dc"
+  muted: "#0f0e12"
+  mutedForeground: "#8f8a84"
+  accent: "#5d5862"
+  accentForeground: "#e8b83c"
+  destructive: "#b8352b"
+  border: "#5d5862"
+  ring: "#f3e9c6"
+
+customCSS: |
+  /* Noita: hard pixels. Nothing is rounded, blurred or smoothly scaled. */
+  *, *::before, *::after { border-radius: 0 !important; }
+  * { backdrop-filter: none !important; }
+  img, canvas, svg { image-rendering: pixelated; }
+
+  /* Cave floor: a sparse 2px rock fleck on an 8px grid, no gradients. */
+  body {
+    background-color: #0b0a0e;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%232e2722' fill-opacity='0.35'/%3E%3Crect x='4' y='6' width='2' height='2' fill='%231c1916'/%3E%3C/svg%3E");
+  }
+
+  /* Titles: the hottest pixel (gold) with a hard 2px drop. */
+  h1, h2, h3 {
+    font-family: "Pixelify Sans", monospace;
+    color: #e8b83c;
+    text-shadow: 2px 2px 0 #000000;
+    letter-spacing: 0.02em;
+  }
+  /* Labels: Pixelify at reading size (Silkscreen only holds its shape at 8px multiples). */
+  h4, h5, h6, label, th, [role="tab"], nav a, nav button {
+    font-family: "Pixelify Sans", monospace;
+    text-transform: uppercase;
+    font-size: 0.86rem;
+    letter-spacing: 0.06em;
+  }
+  .font-serif, .font-display { font-family: "Pixelify Sans", monospace !important; }
+  .font-mondwest {
+    font-family: "Pixelify Sans", monospace !important;
+    text-transform: uppercase;
+  }
+  /* The app's solid (bone) action buttons become fire slabs, the Noita primary. */
+  button.bg-midground, [role="button"].bg-midground, a.bg-midground {
+    background-color: #e8b83c !important;
+    color: #0b0a0e !important;
+  }
+  button.bg-midground:hover, [role="button"].bg-midground:hover { background-color: #e8b83c !important; }
+
+  /* Code, numbers and tool output: VT323 at game-UI size, on oil. */
+  code, pre, kbd, samp, .font-mono { font-family: "VT323", ui-monospace, monospace; font-size: 1.2em; }
+  pre { background: #1d1a20 !important; box-shadow: inset 2px 2px 0 0 #000000; border: 2px solid #5d5862; }
+  :not(pre) > code { color: #e8b83c; background: #1d1a20; padding: 0 0.3em; border: 1px solid #5d5862; }
+  pre code { color: #e9e5dc; background: transparent; border: 0; padding: 0; }
+  a { color: #3f86d6; }
+  a:hover { color: #e8b83c; }
+  /* Navigation is rock-quiet bone; only the current place lights up. */
+  nav a, nav button, aside a { color: #a39ea6; }
+  nav a:hover, nav button:hover, aside a:hover { color: #e8b83c; background: #1d1a20; }
+  nav a[aria-current="page"], aside a[aria-current="page"], nav a.active, aside a.active {
+    color: #e8b83c;
+    background: #1d1a20;
+    box-shadow: inset 2px 0 0 0 #f3e9c6;
+  }
+  kbd { border: 2px solid #5d5862; box-shadow: 2px 2px 0 0 #000000; padding: 0 0.3em; }
+
+  /* Buttons: beveled slabs on a hard shadow; press sinks 2px onto it. */
+  button, [role="button"], input, select, textarea { transition: none !important; }
+  button:not([role="tab"]):not([role="switch"]), [role="button"] {
+    font-family: "Pixelify Sans", monospace;
+    text-transform: uppercase;
+    font-size: 0.86rem;
+    letter-spacing: 0.06em;
+    box-shadow: inset 2px 2px 0 0 rgba(255, 255, 255, 0.16), inset -2px -2px 0 0 rgba(0, 0, 0, 0.45), 2px 2px 0 0 #000000;
+  }
+  button:not([role="tab"]):not([role="switch"]):hover, [role="button"]:hover { transform: translate(0, -2px); }
+  button:not([role="tab"]):not([role="switch"]):active, [role="button"]:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  /* Fields are recessed wells in the rock; focus lights them with magic. */
+  input, select, textarea {
+    border: 2px solid #5d5862;
+    background: #0b0a0e;
+    box-shadow: inset 2px 2px 0 0 #000000;
+    caret-color: #f3e9c6;
+  }
+  input::placeholder, textarea::placeholder { color: #6f6a73; }
+  :focus-visible { outline: 2px solid #f3e9c6 !important; outline-offset: 2px !important; box-shadow: none !important; }
+  textarea:focus, input:focus { border-color: #f3e9c6; }
+
+  /* Selected tab / current page: magic underline, gold text. */
+  [role="tab"][aria-selected="true"], [aria-current="page"] {
+    color: #e8b83c;
+    box-shadow: inset 0 -2px 0 0 #f3e9c6;
+  }
+  [role="switch"][aria-checked="true"], [data-state="checked"][role="switch"] { background: #86c43a !important; }
+
+  /* Progress: liquid poured in stepped bands (fill reads as water; the top lip is foam). */
+  [role="progressbar"] { box-shadow: inset 2px 2px 0 0 #000000; }
+  [role="progressbar"] > * {
+    background-color: #3f86d6 !important;
+    background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgba(127, 178, 236, 0.35) 6px 8px);
+    box-shadow: inset 0 2px 0 0 #3f86d6;
+  }
+
+  /* Menus and dialogs float as beveled panels with a hard shadow. */
+  [role="menu"], [role="listbox"], [role="dialog"], [data-radix-popper-content-wrapper] > * {
+    box-shadow: inset 2px 2px 0 0 #5d5862, inset -2px -2px 0 0 #000000, 4px 4px 0 0 #000000 !important;
+  }
+  [role="menuitem"]:hover, [role="option"][aria-selected="true"], [role="menuitem"][data-highlighted] {
+    background: #5d5862 !important;
+    color: #e8b83c !important;
+  }
+
+  ::selection { background: #f3e9c6; color: #0b0a0e; }
+  hr { border-color: #5d5862; border-top-width: 2px; }
+
+  /* Square scrollbars in rock. */
+  * { scrollbar-color: #5d5862 #0b0a0e; scrollbar-width: thin; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0b0a0e; }
+  ::-webkit-scrollbar-thumb { background: #5d5862; border: 2px solid #0b0a0e; }
+
+  @media (prefers-reduced-motion: reduce) {
+    button:hover, [role="button"]:hover { transform: none !important; }
+  }
