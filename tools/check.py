@@ -35,7 +35,7 @@ STYLE_EXTS = {".css", ".scss", ".html", ".htm", ".vue", ".svelte"}
 FONTS = {"ark pixel 10", "ark pixel 12", "fusion pixel 8", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
 # Ark Pixel cut -> the font sizes (px) that are whole multiples of its grid; --font-* names are the tokens.css variables
 ARK_SIZES = {"ark pixel 12": (12, 24), "ark pixel 10": (20, 40, 60)}
-ARK_VARS = {"var(--font-chrome)": "ark pixel 12", "fusion pixel 8", "var(--font-pixel)": "ark pixel 10"}
+ARK_VARS = {"var(--font-chrome)": "ark pixel 12", "var(--font-pixel)": "ark pixel 10"}
 PIXEL_BOLD = "1px 0 0 currentcolor"
 TEXT_ROOT = re.compile(r"(^|[\s,>])(html|body|:root|\.gg|#root|window|\*)(?=$|[\s,.:#\[{>])")
 
