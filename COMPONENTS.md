@@ -22,7 +22,7 @@ component file in `kit/qml`, or blank.
    dither or stepped bands.
 4. Gold is the one hot accent: at rest a surface has at most one gold thing. Material colours
    (health, mana, flight, toxic, fire, water, blood, polymorph) mark bars and states only.
-5. Type: Pixelify Sans for every word, VT323 for numbers, code, hostnames and dates, Silkscreen
+5. Type: Tiny5 for every word, VT323 for numbers, code, hostnames and dates, Silkscreen
    8 px for tiny labels. Ligatures off.
 6. The frame is the state: `frame` at rest, `frame-lit` on hover, `focus` (white-gold) when focused
    or selected. Never a second outline box, never purple.

@@ -28,7 +28,7 @@ pub const BLOOD: &str = "#7e1420";
 pub const POLYMORPH: &str = "#9a5cc6";
 pub const SHADOW: &str = "#000000";
 
-pub const FONT_PIXEL: &str = "Pixelify Sans";
+pub const FONT_PIXEL: &str = "Tiny5";
 pub const FONT_NUM: &str = "VT323";
 pub const FONT_TINY: &str = "Silkscreen";
 pub const FS_TINY: u32 = 8;

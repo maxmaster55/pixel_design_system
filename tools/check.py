@@ -15,7 +15,7 @@ Rules
   purple-focus   error    a purple colour on a focus or selection rule (focus is white-gold, `focus` token)
   gradient       warning  a CSS gradient (shade with dithers and stepped bands; hard-stop repeats are fine, silence with the marker)
   color          error    a hex colour that is not in tokens.json (the message names the nearest token)
-  font           warning  a font family other than Pixelify Sans, VT323 and Silkscreen (and generic fallbacks)
+  font           warning  a font family other than Tiny5, VT323 and Silkscreen (and generic fallbacks)
   ligatures      warning  a text root (html, body, :root, .gg, #root, window, *) sets a font but the file never turns ligatures off
   easing         warning  a transition over 300 ms, a one-shot animation over 1600 ms, or a transition eased without steps()
 A line containing `glowgrid-allow` is skipped. Standard library only.
@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXTS = {".css", ".scss", ".html", ".htm", ".qml", ".js", ".ts", ".tsx", ".jsx", ".rs", ".lua", ".kdl", ".conf", ".ini", ".toml", ".svg", ".vue", ".svelte"}
 STYLE_EXTS = {".css", ".scss", ".html", ".htm", ".vue", ".svelte"}
-FONTS = {"pixelify sans", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
+FONTS = {"tiny5", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
 TEXT_ROOT = re.compile(r"(^|[\s,>])(html|body|:root|\.gg|#root|window|\*)(?=$|[\s,.:#\[{>])")
 
 
@@ -159,9 +159,9 @@ def check_text(path, text, pal):
             for fam in m.group(1).split(","):
                 f = fam.replace("!important", "").strip().strip("\"'").lower()
                 if f and f not in FONTS:
-                    add(n, "font", "warning", f"font '{fam.strip()}'. The faces are Pixelify Sans (words), VT323 (numbers, code) and Silkscreen (tiny labels).")
+                    add(n, "font", "warning", f"font '{fam.strip()}'. The faces are Tiny5 (words), VT323 (numbers, code) and Silkscreen (tiny labels).")
         if m and path.suffix in STYLE_EXTS and not turns_ligatures_off and TEXT_ROOT.search(selector):
-            add(n, "ligatures", "warning", f"'{selector}' sets a font but this file never sets font-variant-ligatures: none (Pixelify joins \"fi\" into one glyph).")
+            add(n, "ligatures", "warning", f"'{selector}' sets a font but this file never sets font-variant-ligatures: none (pixel faces can join \"fi\" into one glyph).")
 
         for m in RE_TIME.finditer(line):
             val = m.group(2)

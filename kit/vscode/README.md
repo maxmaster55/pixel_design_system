@@ -13,7 +13,7 @@ The colour theme and the look and feel around it, in the
    scrolling or smooth caret, square selections, no ligatures, and VT323 in the integrated terminal. These
    are defaults only; anything you set yourself wins.
 3. **UI style** (`ui.css`): square corners everywhere, a flat 2px black edge line on menus and popups
-   (never a drop shadow), Pixelify Sans for the interface, Silkscreen section titles, VT323 in the status
+   (never a drop shadow), Tiny5 for the interface, Silkscreen section titles, VT323 in the status
    bar, and stepped hover changes.
 
 ## Applying the UI style
@@ -53,7 +53,7 @@ Each part of the UI style can be switched off (ordinary installations; re-apply 
 | --- | --- | --- |
 | `glowgrid.ui.squareCorners` | on | Square corners |
 | `glowgrid.ui.edgeLines` | on | The 2px black edge line on floating things |
-| `glowgrid.ui.interfaceFont` | on | Pixelify Sans for the interface |
+| `glowgrid.ui.interfaceFont` | on | Tiny5 for the interface |
 | `glowgrid.ui.pixelLabels` | on | Silkscreen titles, VT323 status bar and badges |
 | `glowgrid.ui.steppedMotion` | on | Hover and selection change in two steps |
 
@@ -61,7 +61,7 @@ To change the style itself, edit `ui.css`: each block sits between `/*@name*/` a
 
 ## Fonts
 
-Install Pixelify Sans, Silkscreen and VT323 (all free, on Google Fonts and in
+Install Tiny5, Silkscreen and VT323 (all free, on Google Fonts and in
 the design system's `fonts/` folder). Without them VS Code falls back to its usual fonts.
 
 ## Regenerating the themes

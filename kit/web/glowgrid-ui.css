@@ -4,10 +4,10 @@
    no gradients (hard-stop dithers only). Focus and selection turn the frame itself white-gold. Motion is held
    steps on the 2px grid, and things appear in place. Class names start with gg-.
 
-   Type roles:  .gg-display  titles (Pixelify Sans 700, 32px; .hero 64px)
+   Type roles:  .gg-display  titles (Tiny5 700, 32px; .hero 64px)
                 .gg-label    tiny upper-case labels (Silkscreen 8px)
                 .gg-value    numbers, code, hostnames, dates (VT323 20px)
-                body text    every word, in Pixelify Sans 16px. Ligatures are always off. */
+                body text    every word, in Tiny5 16px. Ligatures are always off. */
 
 .gg, .gg * { box-sizing: border-box; border-radius: 0; }
 /* the hidden attribute always wins, whatever display a component sets */

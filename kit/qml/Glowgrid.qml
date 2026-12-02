@@ -29,7 +29,7 @@ QtObject {
     readonly property color polymorph: "#9a5cc6"
     readonly property color shadow: "#000000"
 
-    readonly property string pixel: "Pixelify Sans"
+    readonly property string pixel: "Tiny5"
     readonly property string num: "VT323"
     readonly property string tiny: "Silkscreen"
 

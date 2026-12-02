@@ -47,7 +47,7 @@ def spacing():
 def web_css():
     lines = [f"/* {NOTE} */", "/* One palette, no themes. The colourful layer is the seeded world (core/noitaworld.js). */",
              ":root {", "  color-scheme: dark;",
-             "  /* Pixelify Sans joins \"fi\" into one glyph that reads as \"A\": ligatures are always off */",
+             "  /* pixel faces can join \"fi\" into one glyph: ligatures are always off */",
              f"  font-variant-ligatures: {T['font']['ligatures']};"]
     lines += [f"  --color-{k}: {v};" for k, v in colors().items()]
     lines += [f"  --font-{k}: {v};" for k, v in FONTS.items()]

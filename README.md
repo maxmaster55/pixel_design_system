@@ -28,7 +28,7 @@ There are no themes. Type a seed and you get a world; the same seed always gives
 - **Gold** is the only hot accent. **Materials** (health, mana, flight, fire, water, toxic, blood,
   polymorph) mark bars, states and small markers.
 - **Focus** turns the frame itself white-gold. Never a second outline, never purple.
-- **Type:** Pixelify Sans for every word, VT323 for numbers and code, Silkscreen for tiny labels, at
+- **Type:** Tiny5 for every word, VT323 for numbers and code, Silkscreen for tiny labels, at
   8, 16, 20, 32 and 64 px. Ligatures off.
 - **Shape:** radius 0, no offset shadows, no blur, no gradients.
 - **Motion:** held steps on the 2 px grid. Things appear in place; hover hops 2 px, press sinks 2 px.
@@ -64,7 +64,7 @@ About 70 components in all, from buttons and toggles to slots, wand cards and se
 ## Quick start (web)
 
 ```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiny5:wght@400;600;700&family=Silkscreen&family=VT323&display=swap">
 <link rel="stylesheet" href="kit/web/tokens.css">
 <link rel="stylesheet" href="kit/web/glowgrid-ui.css">
 <script src="kit/web/icons.js"></script>
@@ -93,7 +93,7 @@ About 70 components in all, from buttons and toggles to slots, wand cards and se
 | [`tools/check.py`](tools/check.py) | Checks files against the rules: corners, offset shadows, blur, purple focus, gradients, off-palette colours, fonts, ligatures, motion. |
 | [`tools/build_single.py`](tools/build_single.py) | One self-contained HTML catalogue in `dist/`. |
 | [`tools/icons.py`](tools/icons.py) | Lists the icons and exports them as SVG. |
-| [`fonts/`](fonts/) | Pixelify Sans, Silkscreen and VT323 as .ttf files, with their OFL licenses. |
+| [`fonts/`](fonts/) | Tiny5, Silkscreen and VT323 as .ttf files, with their OFL licenses. |
 | [`skills/glowgrid/SKILL.md`](skills/glowgrid/SKILL.md) | The rules packaged as a Claude skill. Copy the folder into a project's `.claude/skills/`. |
 
 ```sh

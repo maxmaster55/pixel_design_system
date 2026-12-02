@@ -34,7 +34,7 @@ There are no themes, no theme switching and no paper or print layouts. Everythin
    yellow for warnings, toxic green for success and online. Never as big fills.
 5. **Every edge is a pixel step.** Radius 0. No blur, no gradients (dithers and stepped bands only),
    no offset drop shadows: a flat frame reads better.
-6. **Every word is pixel type.** Pixelify Sans for words, VT323 for numbers and code, Silkscreen for
+6. **Every word is pixel type.** Tiny5 for words, VT323 for numbers and code, Silkscreen for
    tiny labels. Ligatures always off.
 7. **Focus is the frame.** The focused or selected thing's own frame turns white-gold. No second
    outline box, never purple.
@@ -79,16 +79,16 @@ Frame and edge are 2 px. HUD bar 8 px tall inside its frame; inventory slot 40 p
 
 | Role | Face | Size | Notes |
 | --- | --- | --- | --- |
-| Display | Pixelify Sans 700 | 64 px (`--fs-display`) | One per screen at most |
-| Title | Pixelify Sans 700 | 32 px (`--fs-title`) | Section and panel titles |
-| Body, buttons, names | Pixelify Sans 400/600 | 16 px (`--fs-body`), line height 1.4 | Every word |
+| Display | Tiny5 700 | 64 px (`--fs-display`) | One per screen at most |
+| Title | Tiny5 700 | 32 px (`--fs-title`) | Section and panel titles |
+| Body, buttons, names | Tiny5 400/600 | 16 px (`--fs-body`), line height 1.4 | Every word |
 | Numbers, code, hostnames, dates | VT323 | 20 px (`--fs-num`) | Tabular figures |
 | Tiny labels | Silkscreen | 8 px (`--fs-tiny`) or 16 px | Upper case |
 
 Only these sizes: pixel faces stay crisp at them. Set `font-variant-ligatures: none` on the text
-root (the generated `tokens.css` does it on `:root`): Pixelify joins "fi" into a glyph that reads as
+root (the generated `tokens.css` does it on `:root`): pixel faces can join "fi" into a glyph that reads as
 "A". No text shadows. The faces are in [`fonts/`](fonts/) and on Google Fonts:
-`https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen&family=VT323&display=swap`.
+`https://fonts.googleapis.com/css2?family=Tiny5:wght@400;600;700&family=Silkscreen&family=VT323&display=swap`.
 
 ## 4. Shape and surfaces
 

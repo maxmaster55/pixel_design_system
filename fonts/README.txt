@@ -5,12 +5,12 @@ existing open-source fonts from Google Fonts. Every word is pixel type.
 
   Role                                   Font            Folder         Sizes
   -------------------------------------  --------------  -------------  -------------
-  Every word: body, buttons, titles      Pixelify Sans   PixelifySans/  16, 32, 64 px
+  Every word: body, buttons, titles      Tiny5           Tiny5/         16, 32, 64 px
   Numbers, code, hostnames, dates        VT323           VT323/         20 px
   Tiny upper-case labels                 Silkscreen      Silkscreen/    8 or 16 px
 
   Turn ligatures off wherever these are used (CSS: font-variant-ligatures: none):
-  Pixelify Sans joins "fi" into one glyph that reads as "A".
+  pixel faces can join "fi" into one glyph.
 
 INSTALL
   Windows: select the .ttf files > right-click > Install (or "Install for all users").
@@ -25,6 +25,6 @@ LICENSE
   All three fonts are licensed under the SIL Open Font License 1.1 (OFL.txt in
   each folder): free to use in personal and commercial work, embed and bundle;
   you may not sell the fonts by themselves.
-  Sources: github.com/google/fonts (ofl/pixelifysans, ofl/silkscreen, ofl/vt323).
+  Sources: github.com/google/fonts (ofl/tiny5, ofl/silkscreen, ofl/vt323).
   Static weights were cut from the official variable fonts with fontTools; the
   outlines are unchanged.

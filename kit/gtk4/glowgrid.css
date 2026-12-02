@@ -21,7 +21,7 @@
    icons are 7x7 bitmaps drawn in a DrawingArea in the widget's colour (kit/icons/icons.json). */
 * { border-radius: 0; box-shadow: none; text-shadow: none; outline: none; -gtk-icon-shadow: none; }
 
-window.glowgrid { background: transparent; color: @gg_text; font-family: "Pixelify Sans", monospace; font-size: 16px; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0; }
+window.glowgrid { background: transparent; color: @gg_text; font-family: "Tiny5", monospace; font-size: 16px; font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "calt" 0; }
 window.glowgrid.plain { background: @gg_void; }
 
 .panel { background: @gg_panel; border: 2px solid @gg_frame; }
@@ -29,7 +29,7 @@ window.glowgrid.plain { background: @gg_void; }
 .panel:focus-within, .panel.selected { border-color: @gg_focus; }
 
 .head { background: @gg_wall; padding: 12px; border-bottom: 2px solid @gg_frame; }
-.state { font-family: "Pixelify Sans", monospace; font-weight: 700; font-size: 32px; color: @gg_text; }
+.state { font-family: "Tiny5", monospace; font-weight: 700; font-size: 32px; color: @gg_text; }
 .state.off { color: @gg_text_dim; }
 .state.warn { color: @gg_flight; }
 .sub { font-family: "VT323", monospace; font-size: 20px; color: @gg_text_dim; }
@@ -81,7 +81,7 @@ button.icon:hover { border-color: @gg_frame_lit; color: @gg_text; }
 button.icon:active { padding-top: 2px; }
 button.icon:disabled { background: @gg_panel; border-color: @gg_slot; color: @gg_frame; }
 
-button.text { font-family: "Pixelify Sans", monospace; font-size: 16px; padding: 6px 14px; min-height: 0;
+button.text { font-family: "Tiny5", monospace; font-size: 16px; padding: 6px 14px; min-height: 0;
   background: @gg_slot; color: @gg_text; border: 2px solid @gg_frame; }
 button.text:hover { border-color: @gg_frame_lit; }
 button.text:active { padding-top: 8px; padding-bottom: 4px; }
@@ -92,7 +92,7 @@ button.text:disabled { background: @gg_panel; border-color: @gg_slot; color: @gg
 
 .dropzone { background: @gg_slot; border: 2px dashed @gg_frame; padding: 20px 12px; color: @gg_text_dim; }
 .dropzone.drop-over { border-color: @gg_gold; }
-.dropzone .big { font-family: "Pixelify Sans", monospace; font-weight: 600; font-size: 16px; color: @gg_text; }
+.dropzone .big { font-family: "Tiny5", monospace; font-weight: 600; font-size: 16px; color: @gg_text; }
 .cell { background: @gg_earth_1; min-height: 8px; }
 .cell.full { background: @gg_gold; }
 .cell.done { background: @gg_toxic; }
@@ -108,7 +108,7 @@ popover listview > row:hover { background: @gg_slot; }
 popover listview > row:selected { background: @gg_slot; border-color: @gg_focus; color: @gg_focus; }
 
 .message { padding: 28px 20px; color: @gg_text_dim; }
-.message .big { font-family: "Pixelify Sans", monospace; font-weight: 700; font-size: 32px; color: @gg_text; }
+.message .big { font-family: "Tiny5", monospace; font-weight: 700; font-size: 32px; color: @gg_text; }
 
 .foot { background: @gg_void; border-top: 2px solid @gg_frame; padding: 8px 12px; font-family: "VT323", monospace; font-size: 20px; color: @gg_text_dim; }
 .toast { color: @gg_toxic; }

@@ -1,4 +1,4 @@
-// Pixelify Sans body text with ligatures off (Pixelify joins "fi" into one glyph that reads as "A"). Needs Qt 6.6+.
+// Tiny5 body text with ligatures off (pixel faces can join "fi" into one glyph). Needs Qt 6.6+.
 import QtQuick
 
 Text {

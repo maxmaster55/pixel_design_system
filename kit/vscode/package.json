@@ -58,7 +58,7 @@
         "glowgrid.ui.interfaceFont": {
           "type": "boolean",
           "default": true,
-          "description": "Use Pixelify Sans for the interface."
+          "description": "Use Tiny5 for the interface."
         },
         "glowgrid.ui.pixelLabels": {
           "type": "boolean",

@@ -34,9 +34,9 @@
 /*@end*/
 
 /*@font*/
-/* running text: Pixelify Sans across the workbench, ligatures off (Pixelify joins "fi" into one glyph) */
+/* running text: Tiny5 across the workbench, ligatures off (pixel faces can join "fi" into one glyph) */
 .monaco-workbench, .monaco-workbench.linux, .monaco-workbench.mac, .monaco-workbench.windows,
-.monaco-menu-container, .context-view, .monaco-dialog-box { font-family: "Pixelify Sans", monospace !important; font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0 !important; }
+.monaco-menu-container, .context-view, .monaco-dialog-box { font-family: "Tiny5", monospace !important; font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0 !important; }
 /*@end*/
 
 /*@labels*/

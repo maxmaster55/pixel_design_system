@@ -2,7 +2,7 @@
 /* One palette, no themes. The colourful layer is the seeded world (core/noitaworld.js). */
 :root {
   color-scheme: dark;
-  /* Pixelify Sans joins "fi" into one glyph that reads as "A": ligatures are always off */
+  /* pixel faces can join "fi" into one glyph: ligatures are always off */
   font-variant-ligatures: none;
   --color-void: #0b0a0e;
   --color-wall: #17141b;
@@ -28,7 +28,7 @@
   --color-blood: #7e1420;
   --color-polymorph: #9a5cc6;
   --color-shadow: #000000;
-  --font-pixel: "Pixelify Sans", monospace;
+  --font-pixel: "Tiny5", monospace;
   --font-num: "VT323", monospace;
   --font-tiny: "Silkscreen", monospace;
   --fs-tiny: 8px;

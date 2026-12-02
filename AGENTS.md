@@ -9,7 +9,7 @@ Read it top to bottom once; it is short on purpose. Deeper references are linked
   `accent`, `accent-hot`, `glow-1`, `glow-2`, `glow-3`, and `alert` for errors.
 - **Square corners, hard offset shadows, flat fills.** No radius, no blur, no gradients.
 - **Four fonts with fixed jobs:** Silkscreen (labels, upper case, spaced), VT323 (numbers and
-  values), IBM Plex Sans (anything read as a sentence), Pixelify Sans (one headline per surface).
+  values), IBM Plex Sans (anything read as a sentence), Tiny5 (one headline per surface).
 - **1 px stone outlines at rest; 2 px accent on hover, selection and the focused thing.**
 - **Motion is part of the look.** Things that travel ride springs and are drawn on the 2 px
   grid (whole-pixel hops, with overshoot); colour and opacity change in held steps (80 ms
