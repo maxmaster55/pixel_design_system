@@ -8,30 +8,37 @@
 Exit status: 0 clean, 1 at least one error, 2 bad usage. Warnings do not fail the run.
 
 Rules
-  radius      error    a corner radius other than 0
-  soft-shadow error    a shadow that is both offset and blurred (shadows are hard; a zero-offset blur is a glow and is allowed)
-  blur        error    filter/backdrop-filter blur
-  gradient    warning  a CSS gradient (shade with ramps and dither; hard-stop repeats for dashes are fine, silence with the marker)
-  color       error    a hex colour that is not in tokens.json (the message names the nearest token)
-  font        warning  a font family outside the four faces and their fallbacks
-  easing      warning  a transition over 300 ms, a one-shot animation over 1600 ms, or a transition eased without steps()
-A line containing `glowgrid-allow` is skipped. Standard library only.
+  radius         error    a corner radius other than 0
+  offset-shadow  error    a box-shadow or text-shadow moved off its element (an offset drop shadow); inset lines are fine
+  soft-shadow    error    a blurred shadow (frames and lines are spread-only: blur 0)
+  blur           error    filter/backdrop-filter blur
+  purple-focus   error    a purple colour on a focus or selection rule (focus is white-gold, `focus` token)
+  gradient       warning  a CSS gradient (shade with dithers and stepped bands; hard-stop repeats are fine, silence with the marker)
+  color          error    a hex colour that is not in tokens.json (the message names the nearest token)
+  font           warning  a font family other than Pixelify Sans, VT323 and Silkscreen (and generic fallbacks)
+  ligatures      warning  a text root (html, body, :root, .gg, #root, window, *) sets a font but the file never turns ligatures off
+  easing         warning  a transition over 300 ms, a one-shot animation over 1600 ms, or a transition eased without steps()
+A line containing `glowgrid-allow` is skipped. Folders listed in tools/check-pending.txt (platform kits not yet
+converted) are skipped when a folder is scanned, and the summary says how many files that was. Standard library only.
 """
+import colorsys
 import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PENDING = ROOT / "tools/check-pending.txt"
 EXTS = {".css", ".scss", ".html", ".htm", ".qml", ".js", ".ts", ".tsx", ".jsx", ".rs", ".lua", ".kdl", ".conf", ".ini", ".toml", ".svg", ".vue", ".svelte"}
-FONTS = {"pixelify sans", "silkscreen", "vt323", "ibm plex sans", "noto sans", "courier new", "segoe ui", "jetbrainsmono nerd font", "jetbrains mono",
-         "monospace", "sans-serif", "serif", "system-ui", "ui-monospace", "inherit", "initial", "unset"}
+STYLE_EXTS = {".css", ".scss", ".html", ".htm", ".vue", ".svelte"}
+FONTS = {"pixelify sans", "silkscreen", "vt323", "monospace", "ui-monospace", "inherit", "initial", "unset"}
+TEXT_ROOT = re.compile(r"(^|[\s,>])(html|body|:root|\.gg|#root|window|\*)(?=$|[\s,.:#\[{>])")
 
 
 def palette():
     """hex (lower case, 6 digits) -> token name, for every colour in tokens.json."""
     t = json.loads((ROOT / "tokens.json").read_text())
-    out = {"#000000": "black", "#ffffff": "white"}
+    out = {}
 
     def walk(node, path):
         if isinstance(node, dict):
@@ -46,18 +53,13 @@ def palette():
             out.setdefault(node.lower(), path)
 
     walk(t, "")
-    # tints the kit itself uses that are not named tokens
-    for extra, name in (("#241433", "ramp.air[4]"), ("#bfb0c9", "body text on dark (docs)"), ("#cdbfd6", "body text on dark (docs)"), ("#9482ad", "comment violet"),
-                        ("#cfc0e6", "property text (editors)"), ("#16261d", "diff added tint (editors)"), ("#2a1220", "diff removed tint (editors)"),
-                        ("#ffa565", "string, ember (editors)"), ("#f06fe0", "type, ember (editors)"), ("#ffb38f", "string, frost (editors)")):
-        out.setdefault(extra, name)
     return out
 
 
 def norm(hex_color):
     h = hex_color.lower()
-    if len(h) == 4:
-        h = "#" + "".join(c * 2 for c in h[1:])
+    if len(h) in (4, 5):
+        h = "#" + "".join(c * 2 for c in h[1:4])
     return h[:7]
 
 
@@ -67,13 +69,35 @@ def nearest(hex_color, pal):
     return best, pal[best]
 
 
-LEN = r"-?\d*\.?\d+(?:px|em|rem|cqw|vw|vh|%)?"
+def is_purple(hex_color):
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    return 0.68 <= h <= 0.9 and s > 0.25 and v > 0.25
+
+
 RE_RADIUS = re.compile(r"(border(?:-[a-z]+){0,2}-radius|geometry-corner-radius|(?<![a-zA-Z_])radius(?:[A-Z][a-zA-Z]*)?)\s*[:=]?\s*([^;{}\n]*)")
 RE_SHADOW = re.compile(r"(box-shadow|text-shadow|-gtk-icon-shadow)\s*:\s*([^;{}]*)")
 RE_HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])")
 RE_FONT = re.compile(r"font-family\s*:\s*([^;{}]*)")
 RE_TIME = re.compile(r"(transition|animation)(?:-duration)?\s*:\s*([^;{}]*)")
 RE_MS = re.compile(r"(\d*\.?\d+)(ms|s)\b")
+RE_SELECTOR = re.compile(r"([^{};]*)\{")
+COLOR_WORD = re.compile(r"^(#[0-9a-fA-F]+|(rgba?|hsla?|color-mix)\(.*\)|var\(--(color|gg)[^)]*\)|@[\w-]+|transparent|currentcolor|black|white|[a-z]+)$", re.I)
+
+
+def shadow_parts(value):
+    """Each comma-separated shadow as (inset, [offset-x, offset-y, blur, spread] tokens), colours dropped."""
+    for part in re.split(r",(?![^(]*\))", value):
+        toks = re.findall(r"[\w#.%-]+\([^()]*(?:\([^()]*\)[^()]*)*\)|[^\s]+", part.strip())
+        inset = "inset" in toks
+        lengths = [t for t in toks if t != "inset" and not COLOR_WORD.match(t)]
+        yield part.strip(), inset, lengths
+
+
+def nonzero(tok):
+    """A length token that is not plainly zero; variables and calc() count as non-zero (they cannot be resolved here)."""
+    m = re.fullmatch(r"-?(\d*\.?\d+)(px|em|rem|pt|%)?", tok)
+    return float(m.group(1)) != 0 if m else True
 
 
 def check_text(path, text, pal):
@@ -83,7 +107,11 @@ def check_text(path, text, pal):
         findings.append({"file": str(path), "line": line, "rule": rule, "level": level, "message": msg})
 
     is_code = path.suffix in {".rs", ".js", ".ts", ".tsx", ".jsx", ".qml", ".lua"}
+    turns_ligatures_off = re.search(r"font-variant-ligatures\s*:\s*none|[\"']liga[\"']\s*(0|off)|disable_ligatures", text) is not None
+    selector = ""
     for n, line in enumerate(text.splitlines(), 1):
+        for m in RE_SELECTOR.finditer(line):
+            selector = m.group(1).strip()
         if "glowgrid-allow" in line:
             continue
         s = line.strip()
@@ -97,19 +125,24 @@ def check_text(path, text, pal):
                 add(n, "radius", "error", f"corner radius '{val}'. Glowgrid corners are square: use 0.")
 
         for m in RE_SHADOW.finditer(line):
-            for part in re.split(r",(?![^(]*\))", m.group(2)):
-                p = re.sub(r"(rgba?|hsla?|color-mix|var)\([^)]*\)", "", part)
-                lens = re.findall(LEN, re.sub(r"#[0-9a-fA-F]+", "", p))
-                lens = [x for x in lens if re.search(r"\d", x)]
-                if len(lens) >= 3:
-                    ox, oy, blur = (float(re.match(r"-?\d*\.?\d+", x).group()) for x in lens[:3])
-                    if blur != 0 and (ox != 0 or oy != 0):
-                        add(n, "soft-shadow", "error", f"shadow '{part.strip()}' is offset and blurred. Use a hard shadow (blur 0); only a zero-offset glow may blur.")
+            if m.group(2).strip() in ("none", "") or "var(--" in m.group(2) and not re.search(r"\d|calc", m.group(2)):
+                continue
+            for part, inset, lens in shadow_parts(m.group(2)):
+                if len(lens) < 2:
+                    continue
+                if not inset and (nonzero(lens[0]) or nonzero(lens[1])):
+                    add(n, "offset-shadow", "error", f"shadow '{part}' is an offset drop shadow. Use a flat 2px frame (border, or a zero-offset spread) instead.")
+                elif len(lens) >= 3 and nonzero(lens[2]):
+                    add(n, "soft-shadow", "error", f"shadow '{part}' is blurred. Frames and lines are hard: blur 0.")
 
         if re.search(r"(?:backdrop-)?filter\s*:\s*[^;]*blur\(", line):
-            add(n, "blur", "error", "blur filter. Glowgrid surfaces are solid; only art glow is soft.")
+            add(n, "blur", "error", "blur filter. Glowgrid surfaces are solid.")
         if re.search(r"(?<!repeating-)(linear|radial|conic)-gradient\(", line):
-            add(n, "gradient", "warning", "gradient. Shade with palette ramps and dither, or a flat token colour.")
+            add(n, "gradient", "warning", "gradient. Shade with a dither or stepped bands, or a flat token colour.")
+
+        focus_ctx = re.search(r"focus|selected|selection|:checked", line, re.I) or re.search(r"focus|selected", selector, re.I)
+        if focus_ctx and "polymorph" in line:
+            add(n, "purple-focus", "error", "polymorph on a focus or selection rule. Focus is the white-gold `focus` token, never purple.")
 
         for m in RE_HEX.finditer(line):
             raw = m.group(0)
@@ -117,6 +150,8 @@ def check_text(path, text, pal):
             if is_code and not re.search(r"[\"'`]" + re.escape(raw), line):
                 continue
             h = norm(raw)
+            if focus_ctx and is_purple(h):
+                add(n, "purple-focus", "error", f"{raw} is purple on a focus or selection rule. Focus is white-gold ({nearest('#f3e9c6', pal)[0]}).")
             if h not in pal:
                 near, name = nearest(h, pal)
                 add(n, "color", "error", f"{raw} is not in the palette. Nearest: {near} ({name}).")
@@ -125,8 +160,10 @@ def check_text(path, text, pal):
         if m and "var(" not in m.group(1):
             for fam in m.group(1).split(","):
                 f = fam.replace("!important", "").strip().strip("\"'").lower()
-                if f and f not in FONTS and not f.startswith(("var(", "-apple", "blinkmac")):
-                    add(n, "font", "warning", f"font '{fam.strip()}'. The faces are Pixelify Sans, Silkscreen, VT323 and IBM Plex Sans.")
+                if f and f not in FONTS:
+                    add(n, "font", "warning", f"font '{fam.strip()}'. The faces are Pixelify Sans (words), VT323 (numbers, code) and Silkscreen (tiny labels).")
+        if m and path.suffix in STYLE_EXTS and not turns_ligatures_off and TEXT_ROOT.search(selector):
+            add(n, "ligatures", "warning", f"'{selector}' sets a font but this file never sets font-variant-ligatures: none (Pixelify joins \"fi\" into one glyph).")
 
         for m in RE_TIME.finditer(line):
             val = m.group(2)
@@ -141,13 +178,24 @@ def check_text(path, text, pal):
     return findings
 
 
-def files(paths):
+def pending():
+    if not PENDING.exists():
+        return []
+    return [ROOT / x.strip() for x in PENDING.read_text().splitlines() if x.strip() and not x.startswith("#")]
+
+
+def files(paths, skipped):
+    skip = pending()
     for p in paths:
         p = Path(p)
         if p.is_dir():
             for f in sorted(p.rglob("*")):
-                if f.is_file() and f.suffix in EXTS and not any(part in {".git", "node_modules", "target", "dist", "build"} for part in f.parts):
-                    yield f
+                if not (f.is_file() and f.suffix in EXTS) or any(part in {".git", "node_modules", "target", "dist", "build"} for part in f.parts):
+                    continue
+                if any(f.resolve().is_relative_to(s) for s in skip):
+                    skipped.append(f)
+                    continue
+                yield f
         elif p.is_file():
             yield p
         else:
@@ -165,8 +213,8 @@ def main():
     if not args:
         print(__doc__)
         return 2
-    found, count = [], 0
-    for f in files(args):
+    found, count, skipped = [], 0, []
+    for f in files(args, skipped):
         count += 1
         try:
             found += check_text(f, f.read_text(errors="replace"), pal)
@@ -174,10 +222,12 @@ def main():
             print(f"check.py: {f}: {e}", file=sys.stderr)
     errors = sum(1 for x in found if x["level"] == "error")
     if "--json" in sys.argv:
-        print(json.dumps({"files": count, "errors": errors, "warnings": len(found) - errors, "findings": found}, indent=2))
+        print(json.dumps({"files": count, "skipped": [str(s) for s in skipped], "errors": errors, "warnings": len(found) - errors, "findings": found}, indent=2))
     else:
         for x in found:
             print(f"{x['file']}:{x['line']}: {x['level']} [{x['rule']}] {x['message']}")
+        if skipped:
+            print(f"{len(skipped)} files skipped: pending conversion, listed in {PENDING.relative_to(ROOT)}")
         print(f"{count} files checked: {errors} errors, {len(found) - errors} warnings")
     return 1 if errors else 0
 
