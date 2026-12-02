@@ -18,12 +18,12 @@
   "use strict";
   const reduced = () => root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FRAME = 1000 / 12; // pixel-art cadence: 12 held frames a second
-  const MOTION = ["gg-m-rise", "gg-m-drop", "gg-m-slide", "gg-m-wipe", "gg-m-assemble", "gg-m-flash", "gg-m-shake", "gg-m-type"];
+  const MOTION = ["gg-m-appear", "gg-m-unfold", "gg-m-wipe", "gg-m-assemble", "gg-m-flash", "gg-m-shake", "gg-m-type"];
 
   /** Play an element's motion class again from the start. */
   function ggReplay(el) {
     if (!el) return;
-    const targets = [el, ...el.querySelectorAll("[class*='gg-m-'], .gg-fresh, .gg-bars, .gg-bar-fill, .gg-accordion[open]")];
+    const targets = [el, ...el.querySelectorAll("[class*='gg-m-'], .gg-fresh, .gg-bars, .gg-gauge, .gg-log, .gg-accordion[open]")];
     targets.forEach(t => {
       const anim = t.getAnimations ? t.getAnimations({ subtree: true }) : [];
       anim.forEach(a => { a.cancel(); a.play(); });
@@ -32,28 +32,27 @@
     el.querySelectorAll("[data-gg-type]").forEach(type);
   }
 
-  /** Show an element with its entrance motion. Dialog scrims animate their dialog. */
+  /** Show an element with its entrance motion, in place. Dialog scrims assemble their dialog; menus unfold from their top edge. */
   function ggShow(el, motion) {
     if (!el) return;
     el.hidden = false;
     const body = el.classList.contains("gg-scrim") ? el.firstElementChild : el;
-    const cls = motion || body.dataset.ggMotion || (el.classList.contains("gg-scrim") ? "gg-m-assemble" : el.classList.contains("gg-drawer") ? "gg-m-slide" : "gg-m-drop");
-    MOTION.concat(["gg-m-lift-out", "gg-m-slide-out"]).forEach(c => body.classList.remove(c));
+    const cls = motion || body.dataset.ggMotion || (el.classList.contains("gg-scrim") ? "gg-m-assemble" : el.classList.contains("gg-menu") ? "gg-m-unfold" : "gg-m-appear");
+    MOTION.concat(["gg-m-vanish"]).forEach(c => body.classList.remove(c));
     void body.offsetWidth; // restart the animation
     body.classList.add(cls);
     const focusable = body.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
     if (focusable) focusable.focus({ preventScroll: true });
   }
 
-  /** Hide an element, playing the matching exit first. */
+  /** Hide an element: it fades out in held steps where it is. */
   function ggHide(el) {
     if (!el || el.hidden) return;
     const body = el.classList.contains("gg-scrim") ? el.firstElementChild : el;
-    const out = el.classList.contains("gg-drawer") || el.classList.contains("gg-toast") ? "gg-m-slide-out" : "gg-m-lift-out";
     if (reduced()) { el.hidden = true; return; }
     MOTION.forEach(c => body.classList.remove(c));
-    body.classList.add(out);
-    setTimeout(() => { el.hidden = true; body.classList.remove(out); }, 130);
+    body.classList.add("gg-m-vanish");
+    setTimeout(() => { el.hidden = true; body.classList.remove("gg-m-vanish"); }, 130);
   }
 
   /** Count up to `to` in held steps (about 10 frames). */
@@ -84,13 +83,13 @@
     let stack = document.querySelector(".gg-toasts");
     if (!stack) { stack = document.createElement("div"); stack.className = "gg gg-toasts"; stack.style.background = "transparent"; document.body.appendChild(stack); }
     const t = document.createElement("div");
-    t.className = "gg-toast gg-m-slide";
+    t.className = "gg-toast gg-m-appear";
     t.setAttribute("role", "status");
     const dot = kind === "bad" ? "alert" : kind === "info" ? "focal" : "on";
     t.innerHTML = `<i class="gg-dot ${dot}" style="margin-top:4px"></i><div></div>`;
     t.lastElementChild.textContent = text;
     stack.appendChild(t);
-    setTimeout(() => { t.classList.remove("gg-m-slide"); t.classList.add("gg-m-slide-out"); setTimeout(() => t.remove(), 130); }, 4000);
+    setTimeout(() => { t.classList.remove("gg-m-appear"); t.classList.add("gg-m-vanish"); setTimeout(() => t.remove(), 130); }, 4000);
     return t;
   }
 
@@ -103,7 +102,7 @@
         tabs.forEach(t => {
           const on = t === tab, panel = document.querySelector(t.dataset.panel);
           t.setAttribute("aria-selected", String(on));
-          if (panel) { panel.hidden = !on; if (on) { panel.classList.remove("gg-m-slide"); void panel.offsetWidth; panel.classList.add("gg-m-slide"); } }
+          if (panel) { panel.hidden = !on; if (on) { panel.classList.remove("gg-m-appear"); void panel.offsetWidth; panel.classList.add("gg-m-appear"); } }
         });
       }));
     });
@@ -114,7 +113,7 @@
     $$("[data-gg-menu]").forEach(b => b.addEventListener("click", e => {
       e.stopPropagation();
       const m = document.querySelector(b.dataset.ggMenu);
-      if (m.hidden) ggShow(m, "gg-m-drop"); else ggHide(m);
+      if (m.hidden) ggShow(m, "gg-m-unfold"); else ggHide(m);
     }));
     $$("[data-gg-segment]").forEach(seg => $$("button", seg).forEach(b => b.addEventListener("click", () =>
       $$("button", seg).forEach(x => x.setAttribute("aria-pressed", String(x === b))))));

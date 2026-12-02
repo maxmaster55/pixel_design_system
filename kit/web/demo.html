@@ -4,63 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glowgrid Components</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen&family=VT323&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen&family=VT323&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="glowgrid-ui.css">
 <script src="icons.js"></script>
 <script src="glowgrid-ui.js"></script>
 <script src="vendor/weave.js"></script>
 <script src="glowgrid-motion.js"></script>
+<script src="../../core/noitaworld.js"></script>
 <style>
   /* page layout only; every component style comes from glowgrid-ui.css */
   body { margin: 0; }
-  .wrap { max-width: 1160px; margin: 0 auto; padding-block: 32px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 44px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px; align-items: start; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding-block: 32px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 48px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; align-items: start; }
   .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .line { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .demo { background: var(--air-3); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .demo { background: var(--color-wall); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .demo > .gg-label:first-child { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .replay { font-family: var(--label); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; background: transparent; border: 0; color: var(--accent); cursor: pointer; padding: 2px 0; }
-  .replay:hover { color: var(--accent-hot); }
-  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
-  .icons div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; background: var(--surface); }
-  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
-  .sw div { display: flex; flex-direction: column; gap: 6px; }
-  .sw span { height: 40px; box-shadow: 3px 3px 0 #000; }
-  nav.toc { position: sticky; top: 0; z-index: 30; background: var(--bg); box-shadow: 0 2px 0 var(--black); padding: 10px 0; }
-  nav.toc .line { gap: 6px 16px; }
+  .replay { font-family: var(--font-tiny); font-size: var(--fs-tiny); text-transform: uppercase; background: transparent; border: 0; color: var(--color-gold); cursor: pointer; padding: 2px 0; }
+  .replay:hover { color: var(--color-focus); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .icons div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; background: var(--color-panel); }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+  nav.toc { position: sticky; top: 0; z-index: 30; background: var(--color-void); border-bottom: 2px solid var(--color-frame); padding: 8px 0; }
   .anchor { position: relative; }
-  .track { position: relative; height: 22px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--stone); }
-  .track > i { position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; background: var(--accent); }
-  .track > b { position: absolute; right: 4px; top: 0; bottom: 0; width: 2px; background: var(--stone); }
+  .track { position: relative; height: 22px; background: var(--color-slot); box-shadow: inset 0 0 0 2px var(--color-frame); }
+  .track > i { position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; background: var(--color-gold); }
+  .track > b { position: absolute; right: 4px; top: 0; bottom: 0; width: 2px; background: var(--color-frame); }
   .race { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
-  .plot { width: 100%; height: auto; image-rendering: pixelated; background: var(--bg); display: block; }
-  .pad { height: 150px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--stone); display: grid; place-items: center; overflow: hidden; }
-  .pad > div { width: 44px; height: 44px; background: var(--accent); box-shadow: 4px 4px 0 var(--black); display: grid; place-items: center; color: var(--ink); }
+  .plot { width: 100%; height: auto; image-rendering: pixelated; background: var(--color-void); display: block; }
+  .pad { height: 150px; background: var(--color-slot); box-shadow: inset 0 0 0 2px var(--color-frame); display: grid; place-items: center; overflow: hidden; }
+  .pad > div { width: 44px; height: 44px; background: var(--color-gold); display: grid; place-items: center; color: var(--color-void); }
+  /* the world header: the seeded world fills it; the title and controls sit on a HUD panel */
+  #world { height: 320px; }
+  #world .hud { max-width: 1160px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)); }
+  #world .gg-panel { width: min(100%, 560px); }
+  .type-scale > div { display: flex; align-items: baseline; gap: 16px; border-bottom: 2px solid var(--color-slot); padding-bottom: 8px; }
+  .type-scale .gg-label { min-width: 120px; }
+  .hud-demo { position: relative; height: 300px; }
+  .hud-demo .gg-panel { position: absolute; }
+  .chat { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 360px; }
+  .chat aside { background: var(--color-panel); border-right: 2px solid var(--color-frame); padding: 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .chat main { display: flex; flex-direction: column; gap: 12px; padding: 16px; min-width: 0; }
+  .chat .msg { max-width: 62ch; }
+  .chat .user { align-self: flex-end; background: var(--color-wall); border: 2px solid var(--color-frame); padding: 6px 12px; }
+  .chat .composer { margin-top: auto; display: flex; gap: 8px; align-items: flex-end; }
+  .chat .composer textarea { flex: 1; min-height: 64px; }
+  @media (max-width: 640px) { .chat { grid-template-columns: 1fr; } .chat aside { border-right: 0; border-bottom: 2px solid var(--color-frame); } }
 </style>
 </head>
 <body class="gg">
-<div class="wrap">
-  <header class="stack">
-    <div class="gg-label cold">Glowgrid design system &middot; every component, every motion</div>
-    <h1 class="gg-display hero gg-m-wipe">Components</h1>
-    <p style="max-width:62ch;margin:0;color:#bfb0c9">Sixty components in seven groups. Each one lists its motion; press <b>Replay</b> to see it again. Copy the markup from this file: the classes are in <code class="gg-value">glowgrid-ui.css</code> and the behaviours in <code class="gg-value">glowgrid-ui.js</code>.</p>
-    <div class="line">
-      <span class="gg-label">Theme</span>
-      <div class="gg-segment" data-gg-segment id="themes"><button aria-pressed="true" data-theme="ember">Ember</button><button aria-pressed="false" data-theme="forge">Forge</button><button aria-pressed="false" data-theme="frost">Frost</button><button aria-pressed="false" data-theme="geode">Geode</button></div>
+<header class="gg-world" id="world">
+  <canvas id="world-canvas" role="img" aria-label="A seeded pixel world"></canvas>
+  <div class="hud">
+    <div class="gg-panel">
+      <div class="gg-head"><div class="stack" style="gap:4px;flex:1"><span class="gg-label accent">Glowgrid design system</span><h1 class="gg-display">One pixel language, seeded worlds</h1></div></div>
+      <div class="gg-body">
+        <p style="margin:0">The interface never changes. The world behind it is generated from a seed, like a new run: type one, or roll a new one.</p>
+        <div class="line" style="gap:8px">
+          <input class="gg-input value" id="seed" value="glowgrid" aria-label="Seed" style="width:160px">
+          <select class="gg-input" id="biome" aria-label="Biome"><option value="">Seed picks the biome</option></select>
+          <button class="gg-btn primary" id="reroll">New seed</button>
+        </div>
+      </div>
+      <div class="gg-foot"><span id="world-caption">seed</span><span id="world-materials"></span></div>
     </div>
-  </header>
-
+  </div>
+</header>
+<div class="wrap">
   <nav class="toc" aria-label="Sections">
-    <div class="line gg-crumbs" style="font-size:10.5px">
-      <a href="#springs">Springs</a><a href="#motion">Steps</a><a href="#actions">Actions</a><a href="#inputs">Inputs</a><a href="#navigation">Navigation</a><a href="#containers">Containers</a><a href="#feedback">Feedback</a><a href="#data">Data</a><a href="#desktop">Desktop</a><a href="#foundations">Foundations</a>
+    <div class="gg-crumbs" style="gap:8px 16px">
+      <a href="#foundations">Foundations</a><a href="#hud">HUD</a><a href="#springs">Springs</a><a href="#motion">Steps</a><a href="#actions">Actions</a><a href="#inputs">Inputs</a><a href="#navigation">Navigation</a><a href="#containers">Containers</a><a href="#feedback">Feedback</a><a href="#data">Data</a><a href="#chat">Chat</a><a href="#desktop">Desktop</a>
     </div>
   </nav>
+
+  <!-- ============================== FOUNDATIONS ============================== -->
+  <section class="stack anchor" id="foundations">
+    <h2 class="gg-heading">Foundations</h2>
+    <p class="gg-hint" style="max-width:74ch;margin:0">Dark neutral HUD chrome over a colourful world. Panels are near-black in flat 2 px grey frames, text is warm white, gold is the one hot accent, and material colours mark bars and states only. Radius 0, no offset shadows, no blur, no gradients. Focus turns the frame itself white-gold.</p>
+    <div class="demo"><div class="gg-label">Palette</div><div class="sw" id="swatches"></div></div>
+    <div class="grid">
+      <div class="demo type-scale"><div class="gg-label">Type: three pixel faces, five sizes, ligatures off</div>
+        <div><span class="gg-label">Display 64</span><span class="gg-display hero">Run 7</span></div>
+        <div><span class="gg-label">Title 32</span><span class="gg-display">Holy Mountain</span></div>
+        <div><span class="gg-label">Body 16</span><span>Every word is Pixelify Sans: file, find, office.</span></div>
+        <div><span class="gg-label">Number 20</span><span class="gg-value">100.84.12.7 &middot; 2026-12-02 06:42</span></div>
+        <div><span class="gg-label">Tiny 8</span><span class="gg-label" style="min-width:0">Silkscreen caps</span></div></div>
+      <div class="demo"><div class="gg-label">Frame, hover, focus, disabled</div>
+        <div class="line"><button class="gg-btn">Rest</button><button class="gg-btn" style="border-color:var(--color-frame-lit)">Hover</button><button class="gg-btn" style="border-color:var(--color-focus)">Focus</button><button class="gg-btn" disabled>Disabled</button></div>
+        <input class="gg-input" value="The frame itself lights up" aria-label="Focused input example" style="border-color:var(--color-focus)">
+        <p class="gg-hint" style="margin:0">One 2 px frame per thing. Focus is never a second outline box, and never purple.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================== HUD ============================== -->
+  <section class="stack anchor" id="hud">
+    <h2 class="gg-heading">HUD</h2>
+    <div class="grid">
+      <div class="demo"><div class="gg-label">Bars &middot; fill in 8 steps <button class="replay" data-gg-replay="#bars-hud">Replay</button></div>
+        <div class="stack" id="bars-hud" style="gap:8px">
+          <div class="gg-gauge health" style="--v:72%"><span class="gg-label" style="width:40px">HP</span><i></i><span class="gg-value">72</span></div>
+          <div class="gg-gauge mana" style="--v:45%"><span class="gg-label" style="width:40px">Mana</span><i></i><span class="gg-value">45</span></div>
+          <div class="gg-gauge flight" style="--v:88%"><span class="gg-label" style="width:40px">Fly</span><i></i><span class="gg-value">1.8</span></div>
+          <div class="gg-gauge" style="--v:30%"><span class="gg-label" style="width:40px">Load</span><i></i><span class="gg-value">30</span></div>
+        </div>
+        <div class="line" style="justify-content:space-between"><span class="gg-gold">1 284</span><span class="gg-gold">25</span></div></div>
+      <div class="demo"><div class="gg-label">Slots &middot; rarity band, selected frame</div>
+        <div class="gg-slots"><button class="gg-slot selected" aria-label="Fire spell, selected" data-rarity="rare"><i data-gg-icon="flame"></i></button><button class="gg-slot" aria-label="Bolt" data-rarity="uncommon"><i data-gg-icon="bolt"></i><small>3</small></button><button class="gg-slot" aria-label="Key" data-rarity="epic"><i data-gg-icon="key"></i></button><button class="gg-slot" aria-label="Star" data-rarity="legendary"><i data-gg-icon="star"></i></button><button class="gg-slot" aria-label="Skull" data-rarity="cursed"><i data-gg-icon="skull"></i></button><button class="gg-slot" aria-label="Empty slot"></button></div>
+        <div class="gg-label">Wand card</div>
+        <article class="gg-wand selected"><header><span class="gg-name">Sparkbolt wand</span><span class="gg-value soft">#2</span></header>
+          <p class="gg-statrow"><span>Cast delay</span><b>0.17 s</b></p><p class="gg-statrow up"><span>Mana max</span><b>420</b></p><p class="gg-statrow down"><span>Spread</span><b>-4 deg</b></p>
+          <div class="gg-slots"><button class="gg-slot" aria-label="Fire"><i data-gg-icon="flame"></i></button><button class="gg-slot" aria-label="Bolt"><i data-gg-icon="bolt"></i></button><button class="gg-slot" aria-label="Empty"></button><button class="gg-slot" aria-label="Empty"></button></div></article></div>
+      <div class="demo"><div class="gg-label">Item tooltip &middot; appears in place <button class="replay" data-gg-replay="#tip">Replay</button></div>
+        <div id="tip"><div class="gg-item"><span class="gg-name">Fireball</span><p>A slow, heavy orb that bursts into flame where it lands.</p><p class="gg-statrow"><span>Damage</span><b>24</b></p><p class="gg-statrow"><span>Mana drain</span><b>70</b></p><p class="gg-statrow"><span>Uses</span><b>&infin;</b></p></div></div>
+        <div class="gg-label">Message log <button class="replay" id="log-add">Add line</button></div>
+        <ul class="gg-log" id="log"><li class="gg-logline old">Entered the Rustvein Mines</li><li class="gg-logline">Picked up <span class="gg-gold">25</span> gold</li></ul></div>
+    </div>
+  </section>
 
   <!-- ============================== SPRINGS ============================== -->
   <section class="stack anchor" id="springs">
     <h2 class="gg-heading">Motion: springs on the pixel grid</h2>
-    <p class="gg-hint" style="max-width:74ch">Things that move through space ride a spring: they keep momentum, can overshoot, and can change direction mid-flight. Each frame is then snapped to the 2 px grid, so a bounce is a few whole-pixel hops. Physics by <a class="gg-link" href="https://github.com/maxmaster55/weave-motion">Weave</a>; the approach follows Material 3 Expressive (springs for space, short steps for colour).</p>
+    <p class="gg-hint" style="max-width:74ch;margin:0">Things that move through space ride a spring: they keep momentum, can overshoot, and can change direction mid-flight. Each frame is then snapped to the 2 px grid, so a bounce is a few whole-pixel hops. Physics by <a class="gg-link" href="https://github.com/maxmaster55/weave-motion">Weave</a>.</p>
     <div class="line"><span class="gg-label">Draw on</span><div class="gg-segment" data-gg-segment id="gridsel"><button aria-pressed="true" data-grid="2">2 px grid</button><button aria-pressed="false" data-grid="8">8 px grid</button><button aria-pressed="false" data-grid="0.01">Raw spring</button></div></div>
     <div class="grid">
       <div class="demo"><div class="gg-label">Four feels, one destination <button class="replay" id="race-go">Run</button></div>
@@ -70,35 +135,34 @@
           <span class="gg-label accent">Expressive</span><div class="track"><b></b><i data-preset="expressive"></i></div>
           <span class="gg-label">Gentle</span><div class="track"><b></b><i data-preset="gentle"></i></div>
         </div>
-        <p class="gg-hint">Press Run again while they move: they turn around without stopping.</p></div>
+        <p class="gg-hint" style="margin:0">Press Run again while they move: they turn around without stopping.</p></div>
       <div class="demo"><div class="gg-label">Response, plotted in cells</div><canvas class="plot" id="plot" width="150" height="64" role="img" aria-label="Position over time for the four spring presets: expressive overshoots most, gentle does not overshoot"></canvas>
-        <div class="line" style="gap:10px 16px"><span class="gg-label" style="color:var(--glow-3)">Fast</span><span class="gg-label" style="color:var(--text)">Default</span><span class="gg-label accent">Expressive</span><span class="gg-label" style="color:var(--glow-1)">Gentle</span></div></div>
-      <div class="demo"><div class="gg-label">Drag and let go &middot; expressive</div><div class="pad"><div data-gg-drag="expressive" aria-label="Draggable cell"><i data-gg-icon="up"></i></div></div><p class="gg-hint">It springs home from wherever you drop it, carrying the throw.</p></div>
+        <div class="line" style="gap:8px 16px"><span class="gg-label" style="color:var(--color-mana)">Fast</span><span class="gg-label" style="color:var(--color-text)">Default</span><span class="gg-label accent">Expressive</span><span class="gg-label" style="color:var(--color-toxic)">Gentle</span></div></div>
+      <div class="demo"><div class="gg-label">Drag and let go &middot; expressive</div><div class="pad"><div data-gg-drag="expressive" aria-label="Draggable cell"><i data-gg-icon="up"></i></div></div><p class="gg-hint" style="margin:0">It springs home from wherever you drop it, carrying the throw.</p></div>
       <div class="demo"><div class="gg-label">Container transform &middot; a button becomes a panel</div>
         <div style="min-height:150px"><button class="gg-btn primary" data-gg-morph="#morph-panel" id="morph-btn">Add device</button>
-          <div class="gg-panel lit" id="morph-panel" data-gg-morph-target hidden style="margin-top:-30px"><div class="gg-head" style="padding:12px 14px"><span class="gg-display" style="font-size:18px;flex:1">Add device</span><button class="gg-iconbtn" data-gg-unmorph aria-label="Close"><i data-gg-icon="close"></i></button></div><div class="gg-body"><input class="gg-input" placeholder="Device name" aria-label="Device name"><button class="gg-btn primary" data-gg-unmorph style="align-self:flex-start">Add</button></div></div></div>
-        <p class="gg-hint">The surface travels and resizes; its content steps in after it lands and is never stretched.</p></div>
-      <div class="demo"><div class="gg-label">Shared element &middot; the tab indicator travels</div>
-        <div class="gg-panel framed"><div class="gg-tabs" role="tablist" data-gg-indicator id="ind-tabs"><button class="gg-tab" role="tab" aria-selected="true">Devices</button><button class="gg-tab" role="tab" aria-selected="false">Exit node</button><button class="gg-tab" role="tab" aria-selected="false">Taildrop</button><button class="gg-tab" role="tab" aria-selected="false">Settings</button></div><div class="gg-body"><span class="gg-hint">Selection is one object that moves and resizes, on the fast spring.</span></div></div>
-        <div class="gg-label">Switches &middot; the thumb overshoots its stop</div><div class="line" data-gg-spring-switches><label class="gg-switch"><input type="checkbox" checked aria-label="Sprung switch"><i></i></label><label class="gg-switch"><input type="checkbox" aria-label="Sprung switch off"><i></i></label><label class="gg-switch power"><input type="checkbox" checked aria-label="Sprung power switch"><i></i></label></div></div>
+          <div class="gg-panel lit" id="morph-panel" data-gg-morph-target hidden style="margin-top:-34px"><div class="gg-head"><span class="gg-name" style="flex:1">Add device</span><button class="gg-iconbtn" data-gg-unmorph aria-label="Close"><i data-gg-icon="close"></i></button></div><div class="gg-body"><input class="gg-input" placeholder="Device name" aria-label="Device name"><button class="gg-btn primary" data-gg-unmorph style="align-self:flex-start">Add</button></div></div></div>
+        <p class="gg-hint" style="margin:0">The surface travels and resizes; its content appears after it lands and is never stretched.</p></div>
+      <div class="demo"><div class="gg-label">Shared element &middot; the tab bar travels</div>
+        <div class="gg-panel"><div class="gg-tabs" role="tablist" data-gg-indicator id="ind-tabs"><button class="gg-tab" role="tab" aria-selected="true">Wands</button><button class="gg-tab" role="tab" aria-selected="false">Items</button><button class="gg-tab" role="tab" aria-selected="false">Perks</button><button class="gg-tab" role="tab" aria-selected="false">Map</button></div><div class="gg-body"><span class="gg-hint">Selection is one object that moves and resizes, on the fast spring.</span></div></div>
+        <div class="gg-label">Toggles &middot; the thumb overshoots its stop</div><div class="line" data-gg-spring-switches><label class="gg-switch"><input type="checkbox" role="switch" checked aria-label="Sprung toggle"><i></i></label><label class="gg-switch"><input type="checkbox" role="switch" aria-label="Sprung toggle off"><i></i></label><label class="gg-switch power"><input type="checkbox" role="switch" checked aria-label="Sprung power toggle"><i></i></label></div></div>
       <div class="demo"><div class="gg-label">Reorder &middot; rows travel to their places <button class="replay" id="shuffle">Shuffle</button></div><div class="stack" id="reorder" style="gap:8px"><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">home-server</span></div><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">pixel-8</span></div><div class="gg-row"><i class="gg-dot focal"></i><span class="gg-name">vps-fra</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">old-thinkpad</span></div></div>
-        <div class="gg-label">Ticker &middot; a number settles <button class="replay" id="tick">Change</button></div><div class="gg-value" id="ticker" style="font-size:40px;color:var(--accent-hot)">128</div></div>
+        <div class="gg-label">Ticker &middot; a number settles <button class="replay" id="tick">Change</button></div><div class="gg-value" id="ticker" style="font-size:var(--fs-title)">128</div></div>
     </div>
   </section>
 
   <!-- ============================== STEPS ============================== -->
   <section class="stack anchor" id="motion">
-    <h2 class="gg-heading">Motion: stepped effects</h2>
-    <p class="gg-hint" style="max-width:70ch">Things that change without travelling (colour, opacity, reveals, loading) move in held steps and never overshoot. These work in plain CSS with no script.</p>
+    <h2 class="gg-heading">Motion: stepped, in place</h2>
+    <p class="gg-hint" style="max-width:70ch;margin:0">Things that change without travelling move in held steps and appear where they live: no sliding in from a side. These work in plain CSS with no script.</p>
     <div class="grid">
-      <div class="demo"><div class="gg-label">gg-m-rise &middot; 200 ms, 5 steps <button class="replay" data-gg-replay="#m-rise">Replay</button></div><div id="m-rise" class="stack gg-fresh"><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">Rows enter one after another</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">30 ms apart</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">Lists, cards</span></div></div></div>
-      <div class="demo"><div class="gg-label">gg-m-drop &middot; 180 ms, 4 steps <button class="replay" data-gg-replay="#m-drop">Replay</button></div><div id="m-drop"><div class="gg-menu gg-m-drop" style="min-width:0"><button>Menus and popovers</button><button class="active">Drop from their trigger</button><button>Leave with lift-out</button></div></div></div>
-      <div class="demo"><div class="gg-label">gg-m-slide &middot; 180 ms, 4 steps <button class="replay" data-gg-replay="#m-slide">Replay</button></div><div id="m-slide"><div class="gg-toast gg-m-slide"><i class="gg-dot on" style="margin-top:4px"></i><div>Toasts, drawers and tab pages slide in from the side.</div></div></div></div>
-      <div class="demo"><div class="gg-label">gg-m-wipe &middot; 400 ms, 8 steps <button class="replay" data-gg-replay="#m-wipe">Replay</button></div><div id="m-wipe"><div class="gg-display gg-m-wipe" style="font-size:30px">Reveals wipe across</div></div></div>
-      <div class="demo"><div class="gg-label">gg-m-assemble &middot; 280 ms, 7 steps <button class="replay" data-gg-replay="#m-asm">Replay</button></div><div id="m-asm"><div class="gg-card gg-m-assemble" style="box-shadow:0 0 0 2px var(--accent)"><span class="gg-name">Built from 24 px cells</span><span class="gg-hint">Windows, dialogs, hero art.</span></div></div></div>
-      <div class="demo"><div class="gg-label">gg-m-flash &middot; 2 frames <button class="replay" data-gg-replay="#m-flash">Replay</button></div><div id="m-flash" class="line"><span class="gg-value gg-m-flash" style="font-size:30px;padding:2px 8px">1,284</span><span class="gg-hint">A value that just changed.</span></div></div>
-      <div class="demo"><div class="gg-label">gg-m-shake &middot; 240 ms, 4 steps <button class="replay" data-gg-replay="#m-shake">Replay</button></div><div id="m-shake"><input class="gg-input gg-m-shake" value="wrong password" aria-label="Rejected input" style="box-shadow:inset 0 0 0 2px var(--alert);width:100%"></div></div>
-      <div class="demo"><div class="gg-label">Typing &middot; 10 characters a second <button class="replay" data-gg-replay="#m-type">Replay</button></div><div id="m-type" class="gg-term"><span style="color:var(--accent)">&gt;</span> <span data-gg-type>sudo nixos-rebuild switch</span><span class="gg-cursor"></span></div></div>
+      <div class="demo"><div class="gg-label">gg-m-appear &middot; 160 ms, 4 steps <button class="replay" data-gg-replay="#m-appear">Replay</button></div><div id="m-appear" class="stack gg-fresh"><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">Rows appear one after another</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">30 ms apart, a 2 px hop</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">Lists, cards, toasts</span></div></div></div>
+      <div class="demo"><div class="gg-label">gg-m-unfold &middot; 160 ms, 4 steps <button class="replay" data-gg-replay="#m-unfold">Replay</button></div><div id="m-unfold"><div class="gg-menu gg-m-unfold" style="min-width:0"><button>Menus and popovers</button><button class="active">Grow from their own edge</button><button>Leave with vanish</button></div></div></div>
+      <div class="demo"><div class="gg-label">gg-m-wipe &middot; 400 ms, 8 steps <button class="replay" data-gg-replay="#m-wipe">Replay</button></div><div id="m-wipe"><div class="gg-display gg-m-wipe">Reveals wipe in place</div></div></div>
+      <div class="demo"><div class="gg-label">gg-m-assemble &middot; 280 ms, 7 steps <button class="replay" data-gg-replay="#m-asm">Replay</button></div><div id="m-asm"><div class="gg-card gg-m-assemble" style="border-color:var(--color-frame-lit)"><span class="gg-name">Built from 24 px cells</span><span class="gg-hint">Windows, dialogs, world art.</span></div></div></div>
+      <div class="demo"><div class="gg-label">gg-m-flash &middot; 2 frames <button class="replay" data-gg-replay="#m-flash">Replay</button></div><div id="m-flash" class="line"><span class="gg-value gg-m-flash" style="font-size:var(--fs-title);padding:2px 8px">1,284</span><span class="gg-hint">A value that just changed.</span></div></div>
+      <div class="demo"><div class="gg-label">gg-m-shake &middot; 240 ms, 4 steps <button class="replay" data-gg-replay="#m-shake">Replay</button></div><div id="m-shake"><input class="gg-input gg-m-shake" value="wrong password" aria-label="Rejected input" style="border-color:var(--color-health);width:100%"></div></div>
+      <div class="demo"><div class="gg-label">Typing &middot; 10 characters a second <button class="replay" data-gg-replay="#m-type">Replay</button></div><div id="m-type" class="gg-term"><span style="color:var(--color-gold)">&gt;</span> <span data-gg-type>sudo nixos-rebuild switch</span><span class="gg-cursor"></span></div></div>
       <div class="demo"><div class="gg-label">Ambient loops</div><div class="line"><i class="gg-dot on"></i><span class="gg-hint">breathe: two held levels</span></div><div class="line"><span class="gg-cursor"></span><span class="gg-hint">blink: 1 Hz cursor</span></div><div class="line"><div class="gg-spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="gg-hint">chase: 12 frames a second</span></div></div>
     </div>
   </section>
@@ -107,8 +171,8 @@
   <section class="stack anchor" id="actions">
     <h2 class="gg-heading">Actions</h2>
     <div class="grid">
-      <div class="demo"><div class="gg-label">Button &middot; hover lifts 2 px, press sinks</div><div class="line"><button class="gg-btn primary">Primary</button><button class="gg-btn">Default</button><button class="gg-btn ghost">Ghost</button><button class="gg-btn danger">Delete</button><button class="gg-btn" disabled>Disabled</button><button class="gg-btn primary busy">Saving</button></div></div>
-      <div class="demo"><div class="gg-label">Icon button &middot; press sinks 3 px</div><div class="line"><button class="gg-iconbtn gg-tooltip" data-tip="Copy"><i data-gg-icon="copy"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Terminal"><i data-gg-icon="terminal"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Ping"><i data-gg-icon="pulse"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Send"><i data-gg-icon="send"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Close"><i data-gg-icon="close"></i></button></div></div>
+      <div class="demo"><div class="gg-label">Button &middot; hover hops 2 px, press sinks 2 px</div><div class="line"><button class="gg-btn primary">Primary</button><button class="gg-btn">Default</button><button class="gg-btn ghost">Ghost</button><button class="gg-btn danger">Delete</button><button class="gg-btn" disabled>Disabled</button><button class="gg-btn primary busy">Saving</button></div></div>
+      <div class="demo"><div class="gg-label">Icon button &middot; press sinks 2 px</div><div class="line"><button class="gg-iconbtn gg-tooltip" data-tip="Copy"><i data-gg-icon="copy"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Terminal"><i data-gg-icon="terminal"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Ping"><i data-gg-icon="pulse"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Send"><i data-gg-icon="send"></i></button><button class="gg-iconbtn gg-tooltip" data-tip="Close"><i data-gg-icon="close"></i></button></div></div>
       <div class="demo"><div class="gg-label">Segmented control &middot; 80 ms colour step</div><div class="gg-segment" data-gg-segment><button aria-pressed="true">Day</button><button aria-pressed="false">Week</button><button aria-pressed="false">Month</button></div><div class="gg-label" style="margin-top:6px">Link</div><p style="margin:0">Read the <a class="gg-link" href="#motion">motion rules</a> first.</p></div>
     </div>
   </section>
@@ -117,19 +181,20 @@
   <section class="stack anchor" id="inputs">
     <h2 class="gg-heading">Inputs</h2>
     <div class="grid">
-      <div class="demo"><div class="gg-label">Text field &middot; focus ring steps in; invalid shakes <button class="replay" data-gg-replay="#f-bad">Replay</button></div>
+      <div class="demo"><div class="gg-label">Text field &middot; the frame lights on focus; invalid shakes <button class="replay" data-gg-replay="#f-bad">Replay</button></div>
         <label class="gg-field"><span class="gg-label">Device name</span><input class="gg-input" id="in-name" value="max-l5"><span class="gg-hint">Shown to other devices on your tailnet.</span></label>
-        <label class="gg-field invalid" id="f-bad"><span class="gg-label">Port</span><input class="gg-input" id="in-port" value="99999"><span class="gg-error">Ports run from 1 to 65535.</span></label></div>
+        <label class="gg-field invalid" id="f-bad"><span class="gg-label">Port</span><input class="gg-input" id="in-port" value="99999"><span class="gg-error">Ports run from 1 to 65535.</span></label>
+        <label class="gg-field"><span class="gg-label">Disabled</span><input class="gg-input" value="read only" disabled></label></div>
       <div class="demo"><div class="gg-label">Select, textarea, search</div>
         <select class="gg-input" id="in-select" aria-label="Exit node"><option>No exit node</option><option>vps-fra</option><option>home-server</option></select>
         <textarea class="gg-input" id="in-area" aria-label="Notes" placeholder="Notes"></textarea>
-        <input class="gg-input value" id="in-launch" value="> ghi" aria-label="Launcher input"></div>
-      <div class="demo"><div class="gg-label">Switch &middot; thumb moves in 3 steps</div><div class="line"><label class="gg-switch"><input type="checkbox" checked aria-label="On"><i></i></label><label class="gg-switch"><input type="checkbox" aria-label="Off"><i></i></label><label class="gg-switch power"><input type="checkbox" checked aria-label="Power"><i></i></label></div>
+        <input class="gg-input value" id="in-launch" value="&gt; ghi" aria-label="Launcher input"></div>
+      <div class="demo"><div class="gg-label">Toggle &middot; thumb moves in 3 steps</div><div class="line"><label class="gg-switch"><input type="checkbox" role="switch" checked aria-label="On"><i></i></label><label class="gg-switch"><input type="checkbox" role="switch" aria-label="Off"><i></i></label><label class="gg-switch power"><input type="checkbox" role="switch" checked aria-label="Power"><i></i></label><label class="gg-switch"><input type="checkbox" role="switch" disabled aria-label="Disabled"><i></i></label></div>
         <div class="gg-label">Checkbox, radio</div><div class="line"><input class="gg-check" type="checkbox" checked aria-label="Checked"><input class="gg-check" type="checkbox" aria-label="Unchecked"><input class="gg-check" type="radio" name="r1" checked aria-label="Radio A"><input class="gg-check" type="radio" name="r1" aria-label="Radio B"></div>
         <div class="gg-label">Slider</div><input class="gg-range" type="range" value="60" aria-label="Volume">
         <div class="gg-label">Stepper &middot; value flashes</div><div class="gg-stepper" data-gg-stepper data-min="0" data-max="20"><button aria-label="Less"><i data-gg-icon="minus"></i></button><output>4</output><button aria-label="More"><i data-gg-icon="plus"></i></button></div>
         <div class="gg-label">Chips</div><div class="line" style="gap:8px"><span class="gg-chip">linux<button data-gg-dismiss aria-label="Remove linux"><i data-gg-icon="close" data-cell="1"></i></button></span><span class="gg-chip">exit-node<button data-gg-dismiss aria-label="Remove exit-node"><i data-gg-icon="close" data-cell="1"></i></button></span></div></div>
-      <div class="demo"><div class="gg-label">Drop zone &middot; outline lights on drag-over</div><div class="gg-dropzone"><div class="gg-display" style="font-size:18px;color:var(--text)">Drop files here to send</div>or pick a device above</div></div>
+      <div class="demo"><div class="gg-label">Drop zone &middot; outline turns toxic on drag-over</div><div class="gg-dropzone"><div class="gg-name">Drop files here to send</div>or pick a device above</div></div>
     </div>
   </section>
 
@@ -137,20 +202,20 @@
   <section class="stack anchor" id="navigation">
     <h2 class="gg-heading">Navigation</h2>
     <div class="demo"><div class="gg-label">Bar</div>
-      <div class="gg-bar"><div><div class="gg-cells-ws"><i class="busy"></i><i class="on"></i><i class="busy"></i><i></i></div><span class="gg-label">kitty &middot; project</span></div><div class="gg-clock">06:42 PM</div><div><span class="gg-label cold">US</span><span class="gg-label gg-good">Tailnet</span><span class="gg-label">Vol 90%</span></div></div></div>
+      <div class="gg-bar"><div><div class="gg-cells-ws"><i class="busy"></i><i class="on"></i><i class="busy"></i><i></i></div><span>kitty &middot; project</span></div><div class="gg-clock">06:42</div><div><span class="gg-good">Tailnet</span><span class="gg-value">Vol 90%</span></div></div></div>
     <div class="grid">
-      <div class="demo"><div class="gg-label">Tabs &middot; page slides in</div>
-        <div class="gg-panel framed" data-gg-tabs><div class="gg-tabs" role="tablist"><button class="gg-tab" role="tab" aria-selected="true" data-panel="#tp1">Devices<span class="gg-count">5</span></button><button class="gg-tab" role="tab" aria-selected="false" data-panel="#tp2">Exit node</button><button class="gg-tab" role="tab" aria-selected="false" data-panel="#tp3">Settings</button></div>
+      <div class="demo"><div class="gg-label">Tabs &middot; page appears in place</div>
+        <div class="gg-panel" data-gg-tabs><div class="gg-tabs" role="tablist"><button class="gg-tab" role="tab" aria-selected="true" data-panel="#tp1">Devices<span class="gg-count">5</span></button><button class="gg-tab" role="tab" aria-selected="false" data-panel="#tp2">Exit node</button><button class="gg-tab" role="tab" aria-selected="false" data-panel="#tp3">Settings</button></div>
           <div class="gg-body" id="tp1"><div class="gg-row"><i class="gg-dot on"></i><span class="gg-name">max-l5</span></div><div class="gg-row"><i class="gg-dot"></i><span class="gg-name">old-thinkpad</span></div></div>
           <div class="gg-body" id="tp2" hidden><div class="gg-row"><i class="gg-dot focal"></i><span class="gg-name">vps-fra</span><span class="gg-pill" style="margin-left:auto">In use</span></div></div>
-          <div class="gg-body" id="tp3" hidden><div class="gg-row"><div class="gg-grow"><span class="gg-name">Shields up</span><span class="gg-hint">Block incoming connections</span></div><label class="gg-switch"><input type="checkbox" aria-label="Shields up"><i></i></label></div></div></div></div>
-      <div class="demo"><div class="gg-label">Sidebar &middot; accent rail steps in</div><nav class="gg-nav" aria-label="Example"><a href="#navigation" aria-current="page"><i data-gg-icon="home"></i>Overview</a><a href="#navigation"><i data-gg-icon="folder"></i>Files</a><a href="#navigation"><i data-gg-icon="gear"></i>Settings</a></nav>
+          <div class="gg-body" id="tp3" hidden><div class="gg-row"><div class="gg-grow"><span class="gg-name">Shields up</span><span class="gg-hint">Block incoming connections</span></div><label class="gg-switch"><input type="checkbox" role="switch" aria-label="Shields up"><i></i></label></div></div></div></div>
+      <div class="demo"><div class="gg-label">Sidebar &middot; gold rail steps in</div><nav class="gg-nav" aria-label="Example"><a href="#navigation" aria-current="page"><i data-gg-icon="home"></i>Overview</a><a href="#navigation"><i data-gg-icon="folder"></i>Files</a><a href="#navigation"><i data-gg-icon="gear"></i>Settings</a></nav>
         <div class="gg-label">Breadcrumbs</div><div class="gg-crumbs"><a href="#navigation">Home</a><a href="#navigation">Projects</a><span>nixos_conf</span></div>
         <div class="gg-label">Pagination</div><div class="gg-pager"><button aria-label="Previous"><i data-gg-icon="left" data-cell="1"></i></button><button>1</button><button aria-current="page">2</button><button>3</button><button aria-label="Next"><i data-gg-icon="right" data-cell="1"></i></button></div>
         <div class="gg-label">Steps</div><div class="gg-steps" aria-label="Step 3 of 5"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div></div>
-      <div class="demo"><div class="gg-label">Menu &middot; drops in, lifts out</div><div style="position:relative"><button class="gg-btn" data-gg-menu="#menu1">Open menu</button>
+      <div class="demo"><div class="gg-label">Menu &middot; unfolds from its edge</div><div style="position:relative"><button class="gg-btn" data-gg-menu="#menu1">Open menu</button>
         <div class="gg-menu" id="menu1" hidden style="position:absolute;top:44px;left:0;z-index:10"><button>Open<span class="gg-kbd">Enter</span></button><button>Rename<span class="gg-kbd">F2</span></button><hr><button>Delete<span class="gg-kbd">Del</span></button></div></div>
-        <div class="gg-label" style="margin-top:6px">Launcher</div><div class="gg-launcher"><input value="> ghi" aria-label="Search"><ul><li class="active"><i data-gg-icon="search"></i>Ghidra<small>App</small></li><li><i data-gg-icon="terminal"></i>GitHub CLI<small>Command</small></li></ul></div></div>
+        <div class="gg-label" style="margin-top:6px">Launcher</div><div class="gg-launcher"><input value="&gt; ghi" aria-label="Search"><ul><li class="active"><i data-gg-icon="search"></i>Ghidra<small>App</small></li><li><i data-gg-icon="terminal"></i>GitHub CLI<small>Command</small></li></ul></div></div>
     </div>
   </section>
 
@@ -159,14 +224,14 @@
     <h2 class="gg-heading">Containers</h2>
     <div class="grid">
       <div class="demo"><div class="gg-label">Panel with head and foot</div>
-        <div class="gg-panel lit"><div class="gg-head"><div class="stack" style="gap:2px;flex:1"><div class="gg-display" style="color:var(--glow-1)">Connected</div><div class="gg-value soft">max-l5 &middot; 100.84.12.7</div></div><label class="gg-switch power"><input type="checkbox" checked aria-label="Power"><i></i></label></div>
-          <div class="gg-body"><div class="gg-row selected"><i class="gg-dot on"></i><div class="gg-grow"><span class="gg-name">max-l5</span><span class="gg-value">100.84.12.7</span></div><button class="gg-iconbtn" aria-label="Copy"><i data-gg-icon="copy"></i></button></div><div class="gg-group">Offline</div><div class="gg-row"><i class="gg-dot"></i><div class="gg-grow"><span class="gg-name">old-thinkpad</span><span class="gg-value soft">last seen 3 days ago</span></div></div></div>
+        <div class="gg-panel"><div class="gg-head"><div class="stack" style="gap:2px;flex:1"><div class="gg-name gg-good">Connected</div><div class="gg-value soft">max-l5 &middot; 100.84.12.7</div></div><label class="gg-switch power"><input type="checkbox" role="switch" checked aria-label="Power"><i></i></label></div>
+          <div class="gg-body"><div class="gg-row selected"><i class="gg-dot on"></i><div class="gg-grow"><span class="gg-name">max-l5</span><span class="gg-value">100.84.12.7</span></div><button class="gg-iconbtn" aria-label="Copy"><i data-gg-icon="copy"></i></button></div><div class="gg-group">Offline</div><div class="gg-row"><i class="gg-dot"></i><div class="gg-grow"><span class="gg-name">old-thinkpad</span><span class="gg-hint">last seen 3 days ago</span></div></div></div>
           <div class="gg-foot"><span class="gg-good">Copied</span><span>1 online</span></div></div></div>
-      <div class="demo"><div class="gg-label">Card &middot; interactive one lifts and lights</div><div class="gg-card"><span class="gg-name">Plain card</span><span class="gg-hint">Surface fill, hard 8 px shadow.</span></div><div class="gg-card interactive" tabindex="0"><span class="gg-name">Interactive card</span><span class="gg-hint">Hover me.</span></div>
+      <div class="demo"><div class="gg-label">Card &middot; interactive one hops and lights</div><div class="gg-card"><span class="gg-name">Plain card</span><span class="gg-hint">Panel fill, flat 2 px frame.</span></div><div class="gg-card interactive" tabindex="0"><span class="gg-name">Interactive card</span><span class="gg-hint">Hover me.</span></div>
         <div class="gg-label">Dividers</div><hr class="gg-divider"><hr class="gg-divider dashed">
         <div class="gg-label">Window frames</div><div class="line" style="gap:22px"><div class="gg-window focused" style="width:110px;height:64px"></div><div class="gg-window" style="width:110px;height:64px"></div></div></div>
       <div class="demo"><div class="gg-label">Dialog &middot; assembles from cells</div><div class="line"><button class="gg-btn primary" data-gg-open="#dlg">Open dialog</button><button class="gg-btn" data-gg-open="#drawer">Open drawer</button></div>
-        <div class="gg-label">Accordion &middot; marker lights, content rises</div><details class="gg-accordion" open><summary>What is emissive colour?</summary><div>A colour that means "this is a light". Use it only for the one thing that should draw the eye.</div></details><details class="gg-accordion"><summary>Why no rounded corners?</summary><div>The system is drawn on a pixel grid; curves do not exist on it.</div></details>
+        <div class="gg-label">Accordion &middot; marker turns gold, content appears</div><details class="gg-accordion" open><summary>Why only gold?</summary><div>If everything is bright, nothing is. Gold marks the one thing to act on; materials mark states.</div></details><details class="gg-accordion"><summary>Why no rounded corners?</summary><div>The system is drawn on a pixel grid; curves do not exist on it.</div></details>
         <div class="gg-label">Tooltip</div><div><button class="gg-btn gg-tooltip" data-tip="Appears in one step">Hover for a tooltip</button></div></div>
     </div>
   </section>
@@ -175,15 +240,14 @@
   <section class="stack anchor" id="feedback">
     <h2 class="gg-heading">Feedback</h2>
     <div class="grid">
-      <div class="demo"><div class="gg-label">Toast &middot; slides in, leaves after 4 s</div><div class="line"><button class="gg-btn" onclick="ggToast('Sent boot.img to home-server')">Success</button><button class="gg-btn" onclick="ggToast('Not allowed. Run: sudo tailscale set --operator=$USER', 'bad')">Error</button></div>
-        <div class="gg-label">Banners</div><div class="gg-banner"><div><div class="gg-label cold">Info</div>A new version is ready.</div></div><div class="gg-banner good"><div><div class="gg-label gg-good">Done</div>Backup finished.</div></div><div class="gg-banner warn"><div><div class="gg-label accent">Warning</div>Battery at 12%.</div></div><div class="gg-banner bad"><div><div class="gg-label gg-bad">Error</div>Could not reach the server.</div></div></div>
+      <div class="demo"><div class="gg-label">Toast &middot; appears in place, leaves after 4 s</div><div class="line"><button class="gg-btn" onclick="ggToast('Sent boot.img to home-server')">Success</button><button class="gg-btn" onclick="ggToast('Not allowed. Run: sudo tailscale set --operator=$USER', 'bad')">Error</button></div>
+        <div class="gg-label">Banners</div><div class="gg-banner"><div><div class="gg-label">Info</div>A new version is ready.</div></div><div class="gg-banner good"><div><div class="gg-label gg-good">Done</div>Backup finished.</div></div><div class="gg-banner warn"><div><div class="gg-label">Warning</div>Battery at 12%.</div></div><div class="gg-banner bad"><div><div class="gg-label gg-bad">Error</div>Could not reach the server.</div></div></div>
       <div class="demo"><div class="gg-label">Progress cells &middot; fill by cell <button class="replay" id="prog-replay">Replay</button></div><div class="gg-cells" id="prog"></div>
-        <div class="gg-label">Stepped bar &middot; fills on appearing <button class="replay" data-gg-replay="#barfill">Replay</button></div><div class="gg-bar-fill" id="barfill"><i style="width:68%"></i></div>
-        <div class="gg-label">Spinner &middot; 8-cell spark chase</div><div class="line"><div class="gg-spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="gg-value soft">working</span></div>
-        <div class="gg-label">Skeleton &middot; one lit cell scans</div><div class="gg-skeleton"></div><div class="gg-skeleton" style="width:60%"></div>
+        <div class="gg-label">Spinner &middot; 8-cell chase</div><div class="line"><div class="gg-spinner"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="gg-hint">working</span></div>
+        <div class="gg-label">Skeleton &middot; one gold cell scans</div><div class="gg-skeleton"></div><div class="gg-skeleton" style="width:60%"></div>
         <div class="gg-label">Badges and status</div><div class="line"><span class="gg-badge">4</span><span class="gg-badge quiet">12</span><span class="gg-pill">Active</span><span class="gg-pill ghost">Linux</span><i class="gg-dot on"></i><i class="gg-dot focal"></i><i class="gg-dot alert"></i><i class="gg-dot"></i></div></div>
-      <div class="demo"><div class="gg-label">On-screen display</div><div class="gg-osd"><i data-gg-icon="volume"></i><div class="gg-cells"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i></i><i></i><i></i></div><span class="gg-value" style="color:var(--text)">70</span></div>
-        <div class="gg-label">Empty state</div><div class="gg-empty" style="background:var(--bg)"><i data-gg-icon="folder" data-cell="4"></i><div class="gg-display">Nothing here yet</div><div>Files you receive will appear in this list.</div><button class="gg-btn primary">Choose files</button></div></div>
+      <div class="demo"><div class="gg-label">On-screen display</div><div class="gg-osd"><i data-gg-icon="volume"></i><div class="gg-cells"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i></i><i></i><i></i></div><span class="gg-value">70</span></div>
+        <div class="gg-label">Empty state</div><div class="gg-empty" style="background:var(--color-panel)"><i data-gg-icon="folder" data-cell="4"></i><div class="gg-display">Nothing here yet</div><div>Files you receive will appear in this list.</div><button class="gg-btn primary">Choose files</button></div></div>
     </div>
   </section>
 
@@ -191,14 +255,33 @@
   <section class="stack anchor" id="data">
     <h2 class="gg-heading">Data</h2>
     <div class="grid">
-      <div class="demo"><div class="gg-label">Stat tile &middot; counts up, then flashes <button class="replay" data-gg-replay="#stats">Replay</button></div><div class="line" id="stats" style="align-items:stretch;gap:20px"><div class="gg-stat"><span class="gg-label">Devices online</span><span class="gg-value" data-gg-count="12">12</span><span class="gg-delta">+3 this week</span></div><div class="gg-stat"><span class="gg-label">Latency ms</span><span class="gg-value" data-gg-count="23.4">23.4</span><span class="gg-delta down">+4.1</span></div></div>
-        <div class="gg-label">Key and value</div><dl class="gg-kv"><dt>Address</dt><dd>100.84.12.7</dd><dt>Relay</dt><dd>fra</dd><dt>Last seen</dt><dd>2 min ago</dd></dl></div>
+      <div class="demo"><div class="gg-label">Stat tile &middot; counts up, then flashes <button class="replay" data-gg-replay="#stats">Replay</button></div><div class="line" id="stats" style="align-items:stretch;gap:16px"><div class="gg-stat"><span class="gg-label">Devices online</span><span class="gg-value" data-gg-count="12">12</span><span class="gg-delta">+3 this week</span></div><div class="gg-stat"><span class="gg-label">Latency ms</span><span class="gg-value" data-gg-count="23.4">23.4</span><span class="gg-delta down">+4.1</span></div></div>
+        <div class="gg-label">Stat rows</div><div><p class="gg-statrow"><span>Address</span><b>100.84.12.7</b></p><p class="gg-statrow"><span>Relay</span><b>fra</b></p><p class="gg-statrow"><span>Last seen</span><b>2 min ago</b></p></div></div>
       <div class="demo"><div class="gg-label">Bar chart &middot; columns grow in steps <button class="replay" data-gg-replay="#bars">Replay</button></div><div class="gg-bars" id="bars" role="img" aria-label="Example: eight bars, the sixth is the peak"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:62%"></i><i style="height:74%"></i><i class="peak" style="height:96%"></i><i style="height:58%"></i><i class="cold" style="height:40%"></i></div>
         <div class="gg-label">Meter</div><div class="gg-meter"><i style="height:20%"></i><i style="height:35%"></i><i style="height:30%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:50%"></i><i style="height:40%"></i><i style="height:70%"></i></div>
-        <div class="gg-label">Table</div><table class="gg-table"><thead><tr><th>Token</th><th>Role</th></tr></thead><tbody><tr><td class="gg-value">accent</td><td>Primary light</td></tr><tr><td class="gg-value">stone</td><td>Unlit things</td></tr></tbody></table></div>
+        <div class="gg-label">Table</div><table class="gg-table"><thead><tr><th>Token</th><th>Role</th></tr></thead><tbody><tr><td class="gg-value">gold</td><td>The one accent</td></tr><tr><td class="gg-value">frame</td><td>Every frame at rest</td></tr></tbody></table></div>
       <div class="demo"><div class="gg-label">Calendar</div><div class="gg-calendar" id="cal"></div>
         <div class="gg-label">Timeline</div><ul class="gg-timeline"><li class="done"><span class="gg-name">Downloaded</span></li><li class="now"><span class="gg-name">Building</span></li><li><span class="gg-name">Activating</span></li></ul>
         <div class="gg-label">Avatar, keys</div><div class="line"><span class="gg-avatar">YK</span><span class="gg-avatar">M</span><span class="gg-kbd">Mod</span><span class="gg-kbd">Shift</span><span class="gg-kbd">T</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============================== CHAT ============================== -->
+  <section class="stack anchor" id="chat">
+    <h2 class="gg-heading">Chat</h2>
+    <div class="gg-panel chat">
+      <aside aria-label="Sessions"><input class="gg-input" placeholder="Title or date" aria-label="Search sessions"><button class="gg-btn primary">New session</button>
+        <div class="gg-group">Today</div>
+        <button class="gg-session" aria-current="true"><span class="gg-name">Pixel design port</span><span class="gg-hint"><time class="gg-value soft">06:42</time> &middot; 18 msgs</span></button>
+        <button class="gg-session"><span class="gg-name">Backup the server</span><span class="gg-hint"><time class="gg-value soft">2026-12-01</time> &middot; 22 msgs</span></button>
+        <button class="gg-session"><span class="gg-name">Spotify playlists</span><span class="gg-hint"><time class="gg-value soft">2026-11-28</time> &middot; 7 msgs</span></button></aside>
+      <main>
+        <div class="msg user">Make the toast appear in place, not from the left.</div>
+        <div class="msg">Done. Toasts now appear where they live: opacity in four held steps with a 2 px hop.</div>
+        <div class="gg-toast msg"><i data-gg-icon="terminal"></i><div class="stack" style="gap:4px"><span class="gg-label">Tool call &middot; patch</span><span class="gg-value soft">kit/web/glowgrid-ui.css +12 -9</span></div></div>
+        <div class="composer"><textarea class="gg-input" aria-label="Message" placeholder="Message" style="border-color:var(--color-focus)">Now the message log</textarea><button class="gg-btn primary">Send</button></div>
+        <span class="gg-hint">Enter sends &middot; Shift+Enter new line &middot; / commands. The composer is focused: its frame is white-gold.</span>
+      </main>
     </div>
   </section>
 
@@ -206,36 +289,52 @@
   <section class="stack anchor" id="desktop">
     <h2 class="gg-heading">Desktop pieces</h2>
     <div class="grid">
-      <div class="demo"><div class="gg-label">Lock screen</div><div class="stack" style="align-items:center;gap:10px;padding:10px 0"><div class="gg-label cold">Wednesday &middot; 11 November</div><div class="gg-bigclock" style="font-size:84px">06:42</div><div class="gg-login"><span class="gg-label">maxmaster</span><div class="gg-pins"><i class="set"></i><i class="set"></i><i class="set"></i><i class="set"></i><i></i><i></i></div></div></div></div>
-      <div class="demo"><div class="gg-label">Terminal &middot; block cursor, 1 Hz</div><div class="gg-term"><span style="color:var(--accent)">&gt;</span> nix flake update
+      <div class="demo"><div class="gg-label">Lock screen</div><div class="stack" style="align-items:center;gap:12px;padding:12px 0"><div class="gg-label">Wednesday &middot; 2 December</div><div class="gg-bigclock">06:42</div><div class="gg-login"><span>maxmaster</span><div class="gg-pins"><i class="set"></i><i class="set"></i><i class="set"></i><i class="set"></i><i></i><i></i></div></div></div></div>
+      <div class="demo"><div class="gg-label">Terminal &middot; block cursor, 1 Hz</div><div class="gg-term"><span style="color:var(--color-gold)">&gt;</span> nix flake update
 <span class="gg-good">Done.</span> 5 inputs updated
-<span style="color:var(--accent)">&gt;</span> <span class="gg-cursor"></span></div></div>
+<span style="color:var(--color-gold)">&gt;</span> <span class="gg-cursor"></span></div></div>
       <div class="demo"><div class="gg-label">Notification</div><div class="gg-toast"><i class="gg-dot on" style="margin-top:4px"></i><div><div class="gg-label gg-good">Tailscale</div><div>Connected to your tailnet. 3 devices online.</div></div></div><div class="gg-toast"><i class="gg-dot alert" style="margin-top:4px"></i><div><div class="gg-label gg-bad">Battery</div><div>8% left. Plug in soon.</div></div></div></div>
-    </div>
-  </section>
-
-  <!-- ============================== FOUNDATIONS ============================== -->
-  <section class="stack anchor" id="foundations">
-    <h2 class="gg-heading">Foundations</h2>
-    <div class="grid">
-      <div class="demo"><div class="gg-label">Type roles</div><div class="gg-display">Display: one headline</div><div class="gg-label accent">Label &middot; Silkscreen upper case</div><div class="gg-value">VALUE 100.84.12.7 06:42</div><div><span class="gg-name">Name in Plex Sans 600</span><br><span class="gg-hint">Hint text: sentences are always IBM Plex Sans.</span></div></div>
-      <div class="demo" style="grid-column:span 2;min-width:0"><div class="gg-label">Colours</div><div class="sw" id="swatches"></div></div>
     </div>
     <div class="demo"><div class="gg-label">Icons &middot; 7&times;7, shown at 4&times;</div><div class="icons" id="icons"></div></div>
   </section>
 </div>
 
-<div class="gg-scrim" id="dlg" hidden><div class="gg-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><header><span class="gg-display" id="dlg-t" style="font-size:20px">Remove device?</span><button class="gg-iconbtn" data-gg-close aria-label="Close"><i data-gg-icon="close"></i></button></header><div class="gg-body">old-thinkpad will be removed from your tailnet. It can join again by logging in.</div><footer><button class="gg-btn" data-gg-close>Cancel</button><button class="gg-btn danger" data-gg-close>Remove</button></footer></div></div>
-<aside class="gg-drawer" id="drawer" hidden aria-label="Example drawer"><div class="gg-head"><span class="gg-display" style="font-size:20px;flex:1">Details</span><button class="gg-iconbtn" data-gg-close aria-label="Close"><i data-gg-icon="close"></i></button></div><div class="gg-body gg-fresh"><div class="gg-row"><span class="gg-name">Drawers slide in from the edge</span></div><div class="gg-row"><span class="gg-name">and their rows rise in</span></div></div></aside>
+<div class="gg-scrim" id="dlg" hidden><div class="gg-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><header><span class="gg-name" id="dlg-t">Remove device?</span><button class="gg-iconbtn" data-gg-close aria-label="Close"><i data-gg-icon="close"></i></button></header><div class="gg-body">old-thinkpad will be removed from your tailnet. It can join again by logging in.</div><footer><button class="gg-btn" data-gg-close>Cancel</button><button class="gg-btn danger" data-gg-close>Remove</button></footer></div></div>
+<aside class="gg-drawer" id="drawer" hidden aria-label="Example drawer"><div class="gg-head"><span class="gg-name" style="flex:1">Details</span><button class="gg-iconbtn" data-gg-close aria-label="Close"><i data-gg-icon="close"></i></button></div><div class="gg-body gg-fresh"><div class="gg-row"><span class="gg-name">Drawers appear in place</span></div><div class="gg-row"><span class="gg-name">and their rows follow</span></div></div></aside>
 
 <script>
-  document.querySelectorAll('#themes button').forEach(b => b.addEventListener('click', () => {
-    const t = b.dataset.theme;
-    if (t === 'ember') document.documentElement.removeAttribute('data-glow'); else document.documentElement.setAttribute('data-glow', t);
-  }));
+  // ---- the seeded world header ----
+  (function world() {
+    const cv = document.getElementById('world-canvas'), seed = document.getElementById('seed'), biome = document.getElementById('biome');
+    biome.innerHTML += NoitaWorld.biomes.map(b => `<option value="${b.key}">${b.name}</option>`).join('');
+    function paint() {
+      const o = { seed: seed.value, cell: 3 };
+      if (biome.value) o.biome = biome.value;
+      const w = NoitaWorld.draw(cv, o), info = NoitaWorld.info(o.seed, o.biome);
+      document.getElementById('world-caption').textContent = `seed ${w.seed} · ${w.biome}`;
+      document.getElementById('world-materials').textContent = info.materials;
+    }
+    seed.addEventListener('change', paint);
+    biome.addEventListener('change', paint);
+    document.getElementById('reroll').addEventListener('click', () => { seed.value = '0x' + (Math.random() * 2 ** 32 >>> 0).toString(16); paint(); });
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 200); });
+    paint();
+  })();
+
   document.getElementById('icons').innerHTML = Object.keys(GLOWGRID_ICONS).map(n => `<div>${ggIcon(n, 4)}<span class="gg-label">${n}</span></div>`).join('');
-  const names = ['bg', 'surface', 'air-3', 'air-5', 'stone', 'stone-lit', 'text-soft', 'text', 'accent', 'accent-hot', 'glow-1', 'glow-2', 'glow-3', 'alert'];
-  document.getElementById('swatches').innerHTML = names.map(n => `<div><span style="background:var(--${n})"></span><b class="gg-label">${n}</b></div>`).join('');
+  const names = ['void', 'wall', 'panel', 'slot', 'frame', 'frame-lit', 'text-dim', 'text', 'focus', 'earth-1', 'earth-2', 'earth-3', 'earth-4', 'moss',
+    'gold', 'health', 'mana', 'flight', 'fire', 'water', 'toxic', 'blood', 'polymorph', 'shadow'];
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  document.getElementById('swatches').innerHTML = names.map(n => `<div class="gg-swatch"><i style="--c:var(--color-${n})"></i><span>${n}</span><span class="gg-value">${css('--color-' + n)}</span></div>`).join('');
+  // ---- message log: a new line appears in place, older lines dim ----
+  const lines = ['Picked up a wand', 'Picked up 25 gold', 'Drank a flask of water', 'Found a secret'];
+  document.getElementById('log-add').addEventListener('click', () => {
+    const log = document.getElementById('log'), li = document.createElement('li');
+    [...log.children].forEach(c => c.classList.add('old'));
+    li.className = 'gg-logline'; li.textContent = lines[log.children.length % lines.length];
+    log.appendChild(li);
+    while (log.children.length > 5) log.firstElementChild.remove();
+  });
   // ---- springs ----
   document.querySelectorAll('#gridsel button').forEach(b => b.addEventListener('click', () => { ggMotion.grid = +b.dataset.grid; }));
   let far = false;
@@ -247,25 +346,20 @@
   document.getElementById('tick').addEventListener('click', () => ggTicker(document.getElementById('ticker'), Math.round(Math.random() * 900 + 50), { preset: 'expressive' }));
   // spring response plotted as cells: 0.8 s across, target at the dashed row
   (function plot() {
-    const c = document.getElementById('plot'), x = c.getContext('2d'), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    function draw() {
-      x.clearRect(0, 0, c.width, c.height);
-      const base = 54, top = 18;
-      x.fillStyle = css('--stone'); for (let i = 0; i < c.width; i += 4) x.fillRect(i, top, 2, 1);
-      if (!window.Weave) return;
-      [['gentle', '--glow-1'], ['default', '--text'], ['fast', '--glow-3'], ['expressive', '--accent']].forEach(([name, col]) => {
-        const cfg = Weave.presetConfig(name); let v = 0, vel = 0;
-        x.fillStyle = css(col);
-        for (let i = 0; i < c.width; i++) { [v, vel] = Weave.solve(cfg, v, vel, 1, 0.8 / c.width); x.fillRect(i, Math.round(base - v * (base - top)), 1, 1); }
-      });
-    }
-    draw();
-    document.querySelectorAll('#themes button').forEach(b => b.addEventListener('click', () => setTimeout(draw, 0)));
+    const c = document.getElementById('plot'), x = c.getContext('2d');
+    const base = 54, top = 18;
+    x.fillStyle = css('--color-frame'); for (let i = 0; i < c.width; i += 4) x.fillRect(i, top, 2, 1);
+    if (!window.Weave) return;
+    [['gentle', '--color-toxic'], ['default', '--color-text'], ['fast', '--color-mana'], ['expressive', '--color-gold']].forEach(([name, col]) => {
+      const cfg = Weave.presetConfig(name); let v = 0, vel = 0;
+      x.fillStyle = css(col);
+      for (let i = 0; i < c.width; i++) { [v, vel] = Weave.solve(cfg, v, vel, 1, 0.8 / c.width); x.fillRect(i, Math.round(base - v * (base - top)), 1, 1); }
+    });
   })();
 
-  // calendar: November 2026 starts on a Sunday
+  // calendar: December 2026 starts on a Tuesday
   const cal = document.getElementById('cal');
-  cal.innerHTML = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<b>${d}</b>`).join('') + Array.from({ length: 35 }, (_, i) => { const d = i + 1; return d <= 30 ? `<span class="${d === 11 ? 'today' : ''}">${d}</span>` : `<span class="out">${d - 30}</span>`; }).join('');
+  cal.innerHTML = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<b>${d}</b>`).join('') + Array.from({ length: 35 }, (_, i) => { const d = i - 1; return d < 1 ? `<span class="out">${29 + d}</span>` : d <= 31 ? `<span class="${d === 2 ? 'today' : ''}">${d}</span>` : `<span class="out">${d - 31}</span>`; }).join('');
   // progress cells filling one cell at a time, eight a second
   const prog = document.getElementById('prog');
   function fill() { prog.innerHTML = '<i></i>'.repeat(16); let i = 0; clearInterval(prog._t); prog._t = setInterval(() => { if (i < 16) prog.children[i++].className = i < 16 ? 'full' : 'done'; else { [...prog.children].forEach(c => c.className = 'done'); clearInterval(prog._t); } }, 125); }

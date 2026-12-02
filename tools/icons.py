@@ -2,7 +2,7 @@
 """Render the 7x7 icons in kit/icons/icons.json.
 
     python3 tools/icons.py list
-    python3 tools/icons.py svg NAME [--cell 2] [--color '#e9def0']     print one SVG
+    python3 tools/icons.py svg NAME [--cell 2] [--color '#e9e5dc']     print one SVG
     python3 tools/icons.py export DIR [--cell 2] [--color currentColor] write every icon as SVG
 
 Standard library only.

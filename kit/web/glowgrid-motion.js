@@ -15,10 +15,10 @@
 
    API
      ggSpring(el, { x, y, w, h }, { preset, grid })   spring an element's offset or size
-     ggEnter(els, { from: { x, y }, stagger, preset })  elements arrive in order
+     ggEnter(els, { from: { x, y }, stagger, preset })  elements appear in order with a 2 px hop
      ggMorph(fromEl, toEl, { preset })                one element becomes another (container transform)
      ggUnmorph(toEl)                                  and back to where it came from
-     ggIndicator(tabsEl)                              an accent bar that travels between tabs
+     ggIndicator(tabsEl)                              a gold bar that travels between tabs
      ggSpringSwitches(scope)                          switch thumbs overshoot their stop
      ggDrag(el, { preset })                           drag it; on release it springs home
      ggReorder(listEl, mutate)                        change the order, rows travel to their new places
@@ -62,9 +62,10 @@
     return Promise.all(waits);
   }
 
-  /** Elements arrive one after another from an offset. Opacity steps in; it does not spring. */
+  /** Elements appear one after another where they live: a 2 px hop on the spring while opacity steps in.
+      Never enter from a side; a larger `from` is for things that really travel. */
   function ggEnter(targets, opts) {
-    opts = Object.assign({ from: { y: 16 }, stagger: 0.03, preset: "default" }, opts);
+    opts = Object.assign({ from: { y: 2 }, stagger: 0.03, preset: "default" }, opts);
     return Promise.all(els(targets).map((el, i) => new Promise(done => {
       el.style.opacity = "0";
       setTimeout(() => {
@@ -89,7 +90,7 @@
     if (!W) return Promise.resolve();
     const ghost = document.createElement("div");
     ghost.className = "gg-ghost";
-    ghost.style.cssText = `position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--surface);box-shadow:0 0 0 2px var(--accent),8px 8px 0 #000;width:${a.w}px;height:${a.h}px;transform:translate(${a.x}px,${a.y}px)`;
+    ghost.style.cssText = `position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--color-panel);box-shadow:inset 0 0 0 2px var(--color-frame-lit);width:${a.w}px;height:${a.h}px;transform:translate(${a.x}px,${a.y}px)`;
     document.body.appendChild(ghost);
     to.style.visibility = "hidden";
     from.style.visibility = "hidden";
@@ -102,7 +103,7 @@
       ghost.remove();
       to.style.visibility = "";
       // content does not stretch with the surface; it steps in once the surface has landed
-      [...to.children].forEach((c, i) => { c.style.animation = `gg-rise 160ms steps(4) ${i * 30}ms both`; });
+      [...to.children].forEach((c, i) => { c.style.animation = `gg-appear var(--appear) ${i * 30}ms both`; });
     });
   }
 
@@ -117,7 +118,7 @@
     m.from.style.visibility = "hidden";
     to.hidden = true;
     const ghost = document.createElement("div");
-    ghost.style.cssText = "position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--surface);box-shadow:0 0 0 2px var(--accent),8px 8px 0 #000";
+    ghost.style.cssText = "position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--color-panel);box-shadow:inset 0 0 0 2px var(--color-frame-lit)";
     document.body.appendChild(ghost);
     const s = { x: b.x, y: b.y, w: b.w, h: b.h }, sp = {};
     const draw = () => { ghost.style.transform = `translate(${snap(s.x)}px,${snap(s.y)}px)`; ghost.style.width = snap(s.w) + "px"; ghost.style.height = snap(s.h) + "px"; };
@@ -130,14 +131,14 @@
     });
   }
 
-  /** A 3 px accent bar that travels between the tabs of a .gg-tabs strip and resizes to fit:
+  /** A 2 px gold bar that travels between the tabs of a .gg-tabs strip and resizes to fit:
       the selected state is one object that moves, not two that swap. */
   function ggIndicator(tabs) {
     if (tabs._ggIndicator) return tabs._ggIndicator;
     tabs.style.position = "relative";
     tabs.classList.add("gg-has-indicator");
     const bar = document.createElement("i");
-    bar.style.cssText = "position:absolute;top:0;left:0;height:3px;background:var(--accent);pointer-events:none";
+    bar.style.cssText = "position:absolute;top:0;left:0;height:2px;background:var(--color-gold);pointer-events:none";
     tabs.appendChild(bar);
     const s = { x: 0, w: 0 }, draw = () => { bar.style.transform = `translateX(${snap(s.x)}px)`; bar.style.width = snap(s.w) + "px"; };
     const sx = W && W.spring(0, v => { s.x = v; draw(); }, { preset: "fast" });
@@ -166,7 +167,7 @@
       thumb.style.cssText = `position:absolute;top:4px;left:4px;width:${power ? 24 : 14}px;height:${power ? 24 : 14}px;pointer-events:none`;
       sw.appendChild(thumb);
       sw.classList.add("gg-sprung"); // CSS hides the ::after thumb while this one is in charge
-      const paintThumb = () => { thumb.style.background = input.checked ? "var(--ink)" : "var(--text-soft)"; };
+      const paintThumb = () => { thumb.style.background = input.checked ? "var(--color-void)" : "var(--color-frame-lit)"; };
       const sp = W.spring(input.checked ? travel : 0, v => { thumb.style.transform = `translateX(${snap(v)}px)`; }, { preset: "fast" });
       thumb.style.transform = `translateX(${input.checked ? travel : 0}px)`;
       paintThumb();
