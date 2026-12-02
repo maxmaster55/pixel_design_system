@@ -1,22 +1,20 @@
 // Glowgrid for the niri compositor. Merge these blocks into ~/.config/niri/config.kdl.
-// Focus ring in the accent, square corners, a hard offset shadow, spring movement from the
-// Weave presets, and windows that assemble from 24 px cells.
+// One look: a 2px grey frame border, a white-gold focus ring that lights up on the focused window, square
+// corners, no drop shadow, spring movement from the Weave presets, and windows that assemble from 24 px cells.
 
 layout {
     gaps 16
+    border {
+        width 2
+        active-color "#5d5862"      // frame
+        inactive-color "#5d5862"    // frame
+    }
     focus-ring {
-        width 3
-        active-color "#ff8a2a"      // accent (forge #ff9a3c, frost #4bc6e9)
-        inactive-color "#3b2a3f"    // stone
+        width 2
+        active-color "#f3e9c6"      // focus: white-gold
+        inactive-color "#00000000"  // unfocused windows show only the frame
     }
-    border { off; }
-    shadow {
-        on
-        softness 0
-        spread 0
-        offset x=8 y=8
-        color "#000000"
-    }
+    shadow { off; }
 }
 
 window-rule {
@@ -85,9 +83,9 @@ animations {
 
                 vec3 coords_tex = niri_geo_to_tex * coords_geo;
                 vec4 color = texture2D(niri_tex, coords_tex.st);
-                // a cell that is still settling is lit by the accent
+                // a cell that is still settling is lit gold (#e8b83c)
                 if (local < 1.0)
-                    color.rgb = mix(color.rgb, vec3(1.0, 0.54, 0.16) * color.a, 0.35);
+                    color.rgb = mix(color.rgb, vec3(0.91, 0.72, 0.235) * color.a, 0.35);
                 return color;
             }
         "
