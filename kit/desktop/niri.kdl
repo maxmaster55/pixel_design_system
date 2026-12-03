@@ -1,19 +1,17 @@
-// Glowgrid for the niri compositor. Merge these blocks into ~/.config/niri/config.kdl.
-// One look: a 2px grey frame border, a white-gold focus ring that lights up on the focused window, square
-// corners, no drop shadow, spring movement from the Weave presets, and windows that assemble from 24 px cells.
+// Glowgrid for the niri compositor. Merge these blocks into ~/.config/niri/config.kdl, or save this file
+// next to it and `include` it after your own layout and animations sections.
+// One look: a 2px grey frame on every window that itself turns white-gold on the focused one (focus is the
+// frame, never a second ring around it), square corners, no drop shadow, spring movement from the Weave
+// presets, and windows that assemble from 24 px cells.
 
 layout {
     gaps 16
     border {
         width 2
-        active-color "#5d5862"      // frame
+        active-color "#f3e9c6"      // focus: the frame turns white-gold
         inactive-color "#5d5862"    // frame
     }
-    focus-ring {
-        width 2
-        active-color "#f3e9c6"      // focus: white-gold
-        inactive-color "#00000000"  // unfocused windows show only the frame
-    }
+    focus-ring { off; }             // a ring outside the frame would be a second outline
     shadow { off; }
 }
 

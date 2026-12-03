@@ -162,8 +162,9 @@ def fuzzel():
     rows = [("background", "panel"), ("text", "text"), ("prompt", "gold"), ("input", "focus"), ("match", "gold"),
             ("placeholder", "text-dim"), ("counter", "text-dim"), ("selection", "earth-2"), ("selection-text", "focus"),
             ("selection-match", "gold"), ("border", "frame")]
+    # pixelsize, not size: fuzzel reads size as points scaled by the monitor's DPI, which misses the pixel grid
     return (f"# {NOTE}\n# Glowgrid for fuzzel: copy to ~/.config/fuzzel/fuzzel.ini\n"
-            f"[main]\nfont={T['font']['pixel']['family']}:size={T['fontSize']['body']}\nprompt=\"> \"\n\n[colors]\n"
+            f"[main]\nfont={T['font']['pixel']['family']}:pixelsize={T['fontSize']['body']}\nprompt=\"> \"\n\n[colors]\n"
             + "".join(f"{k}={c[v]}\n" for k, v in rows)
             + f"\n[border]\nwidth={T['ui']['size']['frame']['value']}\nradius=0\n")
 

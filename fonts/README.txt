@@ -30,7 +30,11 @@ FILES
 INSTALL
   Windows: select the font files > right-click > Install (or "Install for all users").
   macOS:   double-click each font file > Install Font (Font Book).
-  Linux:   copy to ~/.local/share/fonts/ then run: fc-cache -f
+  Linux:   copy to ~/.local/share/fonts/, copy 50-glowgrid.conf to
+           ~/.config/fontconfig/conf.d/, then run: fc-cache -f
+           The files name themselves "Ark Pixel 10px Prop latin" etc.; 50-glowgrid.conf
+           maps the kit names (Ark Pixel 10, Ark Pixel 12, Fusion Pixel 8) onto them and
+           draws every pixel face with hard pixels, no faked bold and no ligatures.
 
   Install the .otf files from ArkPixel/ (not the .woff2 subsets) and the .ttf files
   from Silkscreen/ and VT323/.
