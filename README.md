@@ -6,7 +6,7 @@ HUD panels in flat 2 px grey pixel frames, warm-white pixel type, gold as the on
 colour comes from behind it: a living pixel world (falling sand, liquids, props, particles) that a
 seed generates, the way a new run does.
 
-![A seeded world header: the Verdant Tangle biome behind a HUD panel with the seed controls](docs/images/world.png)
+![A seeded world header: seed alchemy, the Cloudreach Isles biome, behind a HUD panel with the seed controls](docs/images/world.png)
 
 There are no themes. Type a seed and you get a world; the same seed always gives the same one.
 
