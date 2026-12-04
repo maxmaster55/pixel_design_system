@@ -25,7 +25,7 @@
    drains. Burnt growth regrows. Rows run bottom-up, alternating left/right each frame; only the 16x16 chunks
    that changed last frame (plus a few stirred at random) are simulated. Same seed, same world, frame by frame.
    The biome and liquid colours come from tokens.json "world". */
-(function(G){
+var NoitaWorld=(function(G){ // also a top-level var, so a QML import (no globalThis there) can reach it
 var MI=Math.imul,fl=Math.floor,ab=Math.abs,P=128;
 function C(h){var n=parseInt(h,16);return(255<<24|(n&255)<<16|(n&65280)|n>>>16)>>>0}
 function X(a,b,t){var r=a&255,g=a>>8&255,c=a>>16&255;r+=((b&255)-r)*t;g+=((b>>8&255)-g)*t;c+=((b>>16&255)-c)*t;return(255<<24|c<<16|g<<8|r)>>>0}
@@ -240,5 +240,5 @@ function draw(cv,o){o=o||{};if(cv._nw)cv._nw.stop();var cell=o.cell||3,fps=o.fps
  if(!rm)(function lp(t){if(!run)return;if(t-last>=1000/fps){last=t;Wd.step();show()}requestAnimationFrame(lp)})(0);
  return cv._nw={stop:function(){run=0},seed:Wd.seed,biome:Wd.biome.n}}
 function info(seed,bi){var b=pick(bi,M(S(seed)));return{seed:S(seed),key:b.k,name:b.n,light:'#'+b.l,materials:b.m,props:b.p}}
-G.NoitaWorld={draw:draw,make:make,info:info,seed:S,materials:MN,biomes:B.map(function(b){return{key:b.k,name:b.n,ramp:b.t,wall:b.w,ore:b.o,light:b.l,liquid:b.q,materials:b.m,props:b.p}})};
-})(typeof window!='undefined'?window:globalThis);
+return G.NoitaWorld={draw:draw,make:make,info:info,seed:S,materials:MN,biomes:B.map(function(b){return{key:b.k,name:b.n,ramp:b.t,wall:b.w,ore:b.o,light:b.l,liquid:b.q,materials:b.m,props:b.p}})};
+})(typeof window!='undefined'?window:typeof globalThis!='undefined'?globalThis:{});
