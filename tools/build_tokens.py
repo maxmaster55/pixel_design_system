@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate every platform's token file (and the colour blocks inside the Neovim scheme and the world generator) from tokens.json.
+"""Generate every platform's token file (and the colour block inside the Neovim scheme, and the world engine's tables) from tokens.json.
 
     python3 tools/build_tokens.py           write the generated files
     python3 tools/build_tokens.py --check   exit 1 if any generated file is out of date
 
-Never edit the generated files (or the `<generated: ...>` blocks in core/noitaworld.js and the Neovim scheme) by hand:
+Never edit the generated files (or the `<generated: ...>` block in the Neovim scheme) by hand:
 change tokens.json and run this again. Uses only the Python standard library.
 """
 import json
@@ -200,42 +200,55 @@ def splice(rel, name, block):
 
 
 # ---------- the world generator's biome table ----------
-WORLD_FILE = "core/noitaworld.js"
-WORLD_BEGIN = "// <generated: world> " + NOTE + " (world)\n"
-WORLD_END = "// </generated: world>\n"
+WORLD_FILE = "core/noitaworld/src/tokens.rs"
 FALLS = {"sand": "s", "sand+liquid": "sl", "liquid": "l", "wide liquid": "lw", "none": ""}
 
 
-def js(v):
-    """A compact JS literal; hex colours lose their '#' (the generator packs them itself)."""
-    if isinstance(v, str):
-        return "'" + (v[1:].lower() if re.fullmatch(r"#[0-9A-Fa-f]{6}", v) else v) + "'"
-    if isinstance(v, list):
-        return "[" + ",".join(js(x) for x in v) + "]"
+def rs_hex(v):
+    """'#RRGGBB' -> 0xrrggbb (the engine packs colours itself)."""
+    return "0x" + v[1:].lower()
+
+
+def rs_str(v):
     return json.dumps(v)
 
 
-def world_block():
+def rs_list(items):
+    return "&[" + ", ".join(items) + "]"
+
+
+def world_rs():
+    """tokens.json world as Rust tables for the world engine (core/noitaworld)."""
     w = T["world"]
-    liquids = ",".join(f"{k}:{js(v)}" for k, v in w["liquids"].items())
-    hot = ",".join(f"{k}:1" for k in w["glowingLiquids"])
-    physics = ",".join(f"{k}:[{v['density']},{v['flow']}]" for k, v in w["liquidPhysics"].items() if k != "description")
+    liquids = "\n".join(f"    ({rs_str(k)}, [{', '.join(rs_hex(c) for c in v)}])," for k, v in w["liquids"].items())
+    physics = "\n".join(f"    ({rs_str(k)}, {v['density']}, {v['flow']})," for k, v in w["liquidPhysics"].items()
+                        if k != "description")
     rows = []
     for b in w["biomes"]:
-        f = [("k", b["key"]), ("n", b["name"]), ("s", b["shape"]), ("w", b["wall"]), ("t", b["ramp"]), ("o", b["ore"]), ("l", b["light"]),
-             ("q", b["liquid"]), ("q2", b.get("liquid2")), ("f", FALLS[b["falls"]]), ("sc", b.get("sand")), ("v", b.get("vine")),
-             ("x", ",".join(b["particles"])), ("p", ",".join(b["props"])), ("d", b["density"]), ("ov", b.get("veins")),
-             ("pm", b.get("particleRate")), ("ng", 0 if b.get("glints", True) else 1), ("m", b["materials"])]
-        rows.append("{" + ",".join(f"{k}:{js(v)}" for k, v in f if v not in (None, 0) or k == "f") + "}")
-    return (WORLD_BEGIN + "// biome: k key,n name,s shape,w wall/sky layers,t terrain ramp dark->lit edge,o ore/glow,l light,q/q2 liquids,\n"
-            "// f falls (l liquid, s sand, w wide),sc sand,v vine,x particles,p props,d density,ov vein rate,pm particle rate,ng no glints,m materials\n"
-            f"var B=[\n" + ",\n".join(rows) + "];\n"
-            "// LP liquid physics: [density, flow]\n"
-            f"var LQ={{{liquids}}},HOT={{{hot}}},LP={{{physics}}};\n" + WORLD_END)
-
-
-def world_js():
-    return splice(WORLD_FILE, "world", world_block())
+        opt = lambda v, f: f"Some({f(v)})" if v is not None else "None"
+        rows.append(
+            "    Biome {\n"
+            f"        key: {rs_str(b['key'])}, name: {rs_str(b['name'])}, shape: {rs_str(b['shape'])},\n"
+            f"        wall: {rs_list(rs_hex(c) for c in b['wall'])},\n"
+            f"        ramp: [{', '.join(rs_hex(c) for c in b['ramp'])}],\n"
+            f"        ore: {rs_hex(b['ore'])}, light: {rs_hex(b['light'])},\n"
+            f"        liquid: {rs_str(b['liquid'])}, liquid2: {opt(b.get('liquid2'), rs_str)}, falls: {rs_str(FALLS[b['falls']])},\n"
+            f"        sand: {opt(b.get('sand'), lambda v: '[' + ', '.join(rs_hex(c) for c in v) + ']')}, vine: {opt(b.get('vine'), rs_hex)},\n"
+            f"        particles: {rs_list(rs_str(x) for x in b['particles'])},\n"
+            f"        props: {rs_list(rs_str(x) for x in b['props'])},\n"
+            f"        density: {float(b['density'])!r}, veins: {float(b.get('veins', 0))!r}, particle_rate: {float(b.get('particleRate', 0))!r},\n"
+            f"        glints: {'true' if b.get('glints', True) else 'false'}, materials: {rs_str(b['materials'])},\n"
+            "    },")
+    return (f"// {NOTE} (world)\n"
+            "// The world layer's biomes and liquids. falls: l liquid, s sand, w wide; 0.0 = unset (veins, particle_rate).\n"
+            "use crate::Biome;\n\n"
+            "/// Liquid colours: dark, body, lit surface (ice too: it settles like water, then freezes).\n"
+            f"pub const LIQUIDS: &[(&str, [u32; 3])] = &[\n{liquids}\n];\n"
+            f"/// Liquids that glow (they light the cells around them).\n"
+            f"pub const GLOWING: &[&str] = {rs_list(rs_str(x) for x in w['glowingLiquids'])};\n"
+            "/// (name, density, flow): heavier sinks under lighter; flow = cells it spreads sideways per step.\n"
+            f"pub const LIQUID_PHYSICS: &[(&str, i8, u8)] = &[\n{physics}\n];\n"
+            f"pub const BIOMES: &[Biome] = &[\n" + "\n".join(rows) + "\n];\n")
 
 
 def outputs():
@@ -256,7 +269,7 @@ def outputs():
             "kit/gtk4/tokens.css": gtk_css(), "kit/terminal/kitty.conf": kitty(), "kit/terminal/console.txt": console(),
             "kit/terminal/glowgrid.json": terminal_json(), "kit/noctalia/glowgrid.json": noctalia(), "kit/desktop/fuzzel.ini": fuzzel(),
             "kit/neovim/colors/glowgrid.lua": splice("kit/neovim/colors/glowgrid.lua", "palette", lua_palette()),
-            "kit/cursor/palette.json": cursor_palette(), WORLD_FILE: world_js()}
+            "kit/cursor/palette.json": cursor_palette(), WORLD_FILE: world_rs()}
 
 
 def main():

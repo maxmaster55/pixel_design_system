@@ -1,0 +1,8 @@
+[package]
+name = "noitaworld"
+description = "Seeded, living falling-sand pixel worlds for the Glowgrid world layer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

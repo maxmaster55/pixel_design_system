@@ -6,3 +6,4 @@ work/
 !fonts/**
 dist/
 __pycache__/
+target/
