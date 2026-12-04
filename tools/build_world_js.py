@@ -34,7 +34,9 @@ def main():
             "--remove-producers-section", "--out-dir", out, str(wasm))
         glue = (Path(out) / "noitaworld_wasm.js").read_text()
         b64 = base64.b64encode((Path(out) / "noitaworld_wasm_bg.wasm").read_bytes()).decode()
-    block = BEGIN + glue.rstrip() + "\nvar WASM = '" + b64 + "';\n" + END
+    # short lines: one giant line makes line-based tools (tools/check.py, editors, diffs) crawl
+    lines = ",\n".join("'" + b64[i:i + 120] + "'" for i in range(0, len(b64), 120))
+    block = BEGIN + glue.rstrip() + "\nvar WASM = [\n" + lines + "\n].join('');\n" + END
     text = JS.read_text()
     a, b = text.index(BEGIN.split(" Generated")[0]), text.index(END) + len(END)
     JS.write_text(text[:a] + block + text[b:])
