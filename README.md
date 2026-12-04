@@ -67,7 +67,7 @@ smoke rises. Sources keep it moving forever without flooding. The same engine ru
 ![Six seconds of seed alchemy (Cloudreach Isles): water falls off the islands, petals drift](docs/images/live-alchemy.gif)
 
 More loops: [seed ember (Magma Cradle)](docs/images/live-ember.gif), [seed hourglass (Rustvein Mines)](docs/images/live-hourglass.gif).
-Rendered with `node tools/wallpaper.mjs --live --frames 90 --cell 3 --seed alchemy 960x540 | ffmpeg -f rawvideo -pix_fmt rgba -s 320x180 -r 15 -i - ...`.
+Rendered with `noitaworld png --sequence 90 --cell 3 --seed alchemy 960x540 f.png` and `ffmpeg -framerate 15 -i f-%03d.png ...`.
 
 ![The twelve biomes](docs/images/biomes.png)
 
@@ -97,8 +97,9 @@ Rendered with `node tools/wallpaper.mjs --live --frames 90 --cell 3 --seed alche
 | Path | What it is |
 | --- | --- |
 | [`tokens.json`](tokens.json) | The one source of truth: the UI palette, spacing, type, motion, the terminal palette, and the world's biomes and liquids. |
-| [`core/noitaworld.js`](core/noitaworld.js) | The seeded world generator. No dependencies. |
-| [`kit/`](kit/) | Ready-made files: web CSS and JS, the Hermes skin, generated tokens for GTK 4, Qt Quick, Rust, kitty, the Linux console and Noctalia, 36 pixel icons, and the platform kits (GTK, QML components, niri and fuzzel, VS Code, Neovim, cursors), all in the one Noita look. [`tools/wallpaper.mjs`](tools/wallpaper.mjs) renders a seeded world as a desktop wallpaper (see [`kit/desktop`](kit/desktop/README.md)). |
+| [`core/noitaworld/`](core/noitaworld/) | The world engine (Rust): generation and the falling-sand simulation, for every target. |
+| [`core/noitaworld.js`](core/noitaworld.js) | The engine for the web: its wasm build and a thin loader (`tools/build_world_js.py`). No dependencies. |
+| [`kit/`](kit/) | Ready-made files: web CSS and JS, the Hermes skin, generated tokens for GTK 4, Qt Quick, Rust, kitty, the Linux console and Noctalia, 36 pixel icons, and the platform kits (GTK, QML components, niri and fuzzel, VS Code, Neovim, cursors), all in the one Noita look. [`tools/noitaworld-cli`](tools/noitaworld-cli) renders a seeded world as a desktop wallpaper and [`kit/desktop/noitaworld-wallpaper`](kit/desktop/noitaworld-wallpaper) runs it live (see [`kit/desktop`](kit/desktop/README.md)). |
 | [`tools/build_tokens.py`](tools/build_tokens.py) | Regenerates every token file and the generator's biome table from `tokens.json`. `--check` fails if anything is stale. |
 | [`tools/check.py`](tools/check.py) | Checks files against the rules: corners, offset shadows, blur, purple focus, gradients, off-palette colours, fonts, ligatures, motion. |
 | [`tools/build_single.py`](tools/build_single.py) | One self-contained HTML catalogue in `dist/`. |

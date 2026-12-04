@@ -144,7 +144,7 @@ component file in `kit/qml`, or blank.
 | Thing | Where |
 | --- | --- |
 | Colour, type and size tokens | `tokens.json`, generated into every `kit/*/tokens*` file |
-| World biomes and liquids | `tokens.json` `world`, generated into `core/noitaworld.js` |
+| World biomes and liquids | `tokens.json` `world`, generated into `core/noitaworld/src/tokens.rs` (the engine; the web gets it through `core/noitaworld.js`) |
 | Type roles | `gg-display`, `gg-label`, `gg-value`, `gg-name`, `gg-hint` |
 | Icons | 36 one-bit 7×7 icons in `kit/icons/icons.json`; `tools/icons.py` exports SVG |
 | Heading marker | `gg-heading`: a gold square before the title |

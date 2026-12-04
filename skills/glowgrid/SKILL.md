@@ -113,7 +113,8 @@ carries only Silkscreen and VT323:
 
 ## 5. The world layer
 
-[`core/noitaworld.js`](core/noitaworld.js) paints it, with no dependencies.
+[`core/noitaworld.js`](core/noitaworld.js) paints it, with no dependencies (the Rust engine
+[`core/noitaworld`](core/noitaworld) built to wasm; the desktop wallpaper and PNG tool run the same engine natively).
 
 ```js
 NoitaWorld.draw(canvas, { seed: "max-l5", biome: "fungal", cell: 3, fps: 12 });
