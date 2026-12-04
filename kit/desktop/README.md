@@ -28,3 +28,25 @@ node tools/wallpaper.mjs --seed max-l5 3840x2160 --cell 6 wall-4k.png   # no --b
 - `--cell` is screen pixels per world pixel (default 3). Use 6 on a 4K screen so the pixels keep their size.
 - `--frames N` runs N extra animation steps first, so falling sand and particles are caught mid-air.
 - Set it with your wallpaper tool, for example `swaybg -i jungle.png -m fill` or `swww img jungle.png`.
+
+### Living wallpaper
+
+`--live` streams the world as it lives (falling sand, flowing liquids, fire, gas, particles) as raw RGBA
+frames of the world grid on stdout. Any player that reads raw video and scales with nearest-neighbour filtering
+can show it; on wlroots-style compositors (niri, Sway, Hyprland) use `mpvpaper`:
+
+```sh
+node tools/wallpaper.mjs --live --seed alchemy --cell 4 --fps 20 1920x1080 |
+  mpvpaper -p -o "demuxer=rawvideo demuxer-rawvideo-w=480 demuxer-rawvideo-h=270 demuxer-rawvideo-mp-format=rgba \
+    demuxer-rawvideo-fps=20 scale=nearest dscale=nearest untimed no-audio cache=no demuxer-readahead-secs=0 \
+    profile=fast" eDP-1 -
+```
+
+- The frame is `ceil(WIDTH/cell)` x `ceil(HEIGHT/cell)`; pass the same numbers to the player.
+- `--fps` (20) is the rate on mains power, `--battery-fps` (6) the rate on battery; the power supply is checked
+  every 10 s. When the player pauses (`mpvpaper -p` pauses when the wallpaper is hidden) the writes block and
+  the simulation pauses with them.
+- Cost, measured on an i7-10750H with Intel UHD graphics at 1920x1080 (`pidstat`, 30 s): cell 4 at 20 fps is
+  3.6% of one core for node and mpvpaper together; cell 3 at 20 fps is about 9%. Qt's JavaScript engine (a
+  Quickshell `Canvas`) ran the same world at 83 ms a step, too slow to use; node runs it at about 1 ms.
+- `node tools/worldsim.mjs` soak-tests and times every biome headless (see its header).

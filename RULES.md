@@ -112,10 +112,17 @@ NoitaWorld.draw(canvas, { seed: "max-l5", biome: "fungal", cell: 3, fps: 12 });
   picks one of the twelve. `NoitaWorld.info(seed)` gives the biome name, light and materials for a
   caption. Show the seed in VT323 next to every scene.
 - **Pipeline:** noise terrain smoothed by a cellular automaton (or dunes, sky isles, vault rooms,
-  temple bricks), depth-shaded solids with ore veins, liquids poured and settled by simulation, sand
-  pours that pile up, waterfalls and lavafalls, props (torches, crystals, mushrooms, vines, chests,
-  potions, bones, pipes, banners...), stepped three-ring light halos, a scrolling wall layer, and
-  particles (embers, snow, spores, fireflies, bubbles, ash...).
+  temple bricks), depth-shaded solids with ore veins, liquids poured, props (torches, crystals,
+  mushrooms, vines, chests, potions, bones, pipes, banners...), stepped three-ring light halos, a
+  scrolling wall layer, and particles (embers, snow, spores, fireflies, bubbles, ash...).
+- **It lives:** every frame runs a falling-sand simulation. Sand, snow, ash and rubble fall and pile
+  at their angle of repose; liquids fall, flow, level and layer by density (oil on water, lava under
+  everything); lava meeting water-like liquids leaves rubble and steam, and melts ice and snow; fire
+  spreads through vines, fungus and oil and leaves ash and smoke; steam and smoke rise and fade.
+  Springs over falls, sand pours, drips, smoke vents, torches, snow and embers keep each biome moving,
+  and every material has a budget, so a world never floods or drains. Burnt growth grows back. The
+  same seed gives the same world frame by frame. Liquid density and flow are `tokens.json`
+  `world.liquidPhysics`.
 - **Biomes** are world data in `tokens.json` under `world.biomes` (name, ramp, wall, ore, light,
   liquids, props, materials); `tools/build_tokens.py` writes them into the generator. To add a biome,
   add an entry there and rebuild. World colours are for the art only, never for chrome.

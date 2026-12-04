@@ -59,6 +59,11 @@ About 70 components in all, from buttons and toggles to slots, wand cards and se
 (`mines`, `frost`, `fungal`, `jungle`, `magma`, `vault`, `dunes`, `isles`, `maw`, `prism`,
 `sanctum`, `coal`) to force it. Under reduced motion it draws one still frame.
 
+Every world is alive: a falling-sand simulation runs each frame, so sand piles and slides, water and
+lava flow and level, lava turns water to steam and rubble, fire spreads through vines and oil, and
+smoke rises. Sources keep it moving forever without flooding. The same engine runs the
+[living desktop wallpaper](kit/desktop/README.md#living-wallpaper).
+
 ![The twelve biomes](docs/images/biomes.png)
 
 ## Quick start (web)
