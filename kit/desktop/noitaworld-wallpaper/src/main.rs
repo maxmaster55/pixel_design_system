@@ -1,11 +1,12 @@
 //! noitaworld-wallpaper: the living Glowgrid world as a Wayland wallpaper (wlr-layer-shell, background layer).
 //!
-//!   noitaworld-wallpaper [--seed S] [--biome KEY] [--cell N] [--fps N] [--battery-fps N] [--pause-below PCT]
+//!   noitaworld-wallpaper [--seed S] [--biome KEY] [--cell N] [--fps N] [--battery-fps N] [--pause-below PCT] [--stats]
 //!     seed         world seed (default alchemy); biome: a tokens.json world biome key (default: the seed picks)
 //!     cell         screen pixels per world cell (default 3)
 //!     fps          steps per second on mains power (default 20)
 //!     battery-fps  steps per second on battery (default 8)
 //!     pause-below  on battery below this charge (%), hold a still frame (default 15)
+//!     stats        every 10 s, log each surface's state, frames shown per second and mean step time
 //!
 //! One surface per output. The CPU paints into wl_shm buffers (no GPU context at all); only cells that changed
 //! are rewritten and damaged. Each surface runs the explicit `Run` state machine below: it steps only while the
@@ -39,6 +40,8 @@ use std::time::{Duration, Instant};
 
 /// How often the power supply is read.
 const POWER_POLL: Duration = Duration::from_secs(5);
+/// How often --stats reports.
+const STATS_EVERY: Duration = Duration::from_secs(10);
 /// A frame callback slower than this means the compositor is not showing the surface (covered, off, locked).
 const LATE: Duration = Duration::from_millis(1000);
 
@@ -117,17 +120,23 @@ struct Config {
     fps: f64,
     battery_fps: f64,
     pause_below: u32,
+    stats: bool,
 }
 
 fn config() -> Config {
-    let mut c = Config { seed: "alchemy".into(), biome: None, cell: 3, fps: 20.0, battery_fps: 8.0, pause_below: 15 };
+    let mut c = Config { seed: "alchemy".into(), biome: None, cell: 3, fps: 20.0, battery_fps: 8.0, pause_below: 15, stats: false };
     let args: Vec<String> = std::env::args().skip(1).collect();
     let bad = || -> ! {
-        eprintln!("usage: noitaworld-wallpaper [--seed S] [--biome KEY] [--cell N] [--fps N] [--battery-fps N] [--pause-below PCT]");
+        eprintln!("usage: noitaworld-wallpaper [--seed S] [--biome KEY] [--cell N] [--fps N] [--battery-fps N] [--pause-below PCT] [--stats]");
         std::process::exit(2)
     };
-    for pair in args.chunks(2) {
-        let [k, v] = pair else { bad() };
+    let mut it = args.iter();
+    while let Some(k) = it.next() {
+        if k == "--stats" {
+            c.stats = true;
+            continue;
+        }
+        let v = it.next().unwrap_or_else(|| bad());
         let num = || v.parse::<f64>().ok().filter(|n| *n > 0.0).unwrap_or_else(|| bad());
         match k.as_str() {
             "--seed" => c.seed = v.clone(),
@@ -187,6 +196,9 @@ struct Screen {
     last_step: Instant,
     /// when the outstanding frame callback was requested
     waiting_since: Option<Instant>,
+    /// frames shown and time spent stepping since the last --stats report
+    shown: u32,
+    stepping: Duration,
 }
 
 impl Screen {
@@ -277,6 +289,7 @@ struct App {
     screens: Vec<Screen>,
     power: Power,
     power_read: Instant,
+    stats_at: Instant,
 }
 
 impl App {
@@ -294,7 +307,16 @@ impl App {
                 s.event(Event::PowerIs(self.power));
             }
         }
-        let mut sleep = self.power_read - now;
+        if self.cfg.stats && now >= self.stats_at {
+            let secs = (now - self.stats_at + STATS_EVERY).as_secs_f64();
+            for s in &mut self.screens {
+                let step = s.stepping.as_secs_f64() * 1e3 / s.shown.max(1) as f64;
+                eprintln!("noitaworld: {} {:?} {:.1} fps, step {step:.2} ms", s.output.id(), s.run, s.shown as f64 / secs);
+                (s.shown, s.stepping) = (0, Duration::ZERO);
+            }
+            self.stats_at = now + STATS_EVERY;
+        }
+        let mut sleep = self.power_read.min(if self.cfg.stats { self.stats_at } else { self.power_read }) - now;
         for s in self.screens.iter_mut().filter(|s| s.ready()) {
             if let Some(t) = s.waiting_since {
                 // one frame in flight at a time; its callback wakes the loop when it comes
@@ -309,7 +331,9 @@ impl App {
             if now >= due {
                 s.last_step = if now - due > iv { now } else { due };
                 if let Some(w) = s.world.as_mut() {
+                    let t = Instant::now();
                     w.step();
+                    s.stepping += t.elapsed();
                 }
                 s.present(qh, self.cfg.cell);
                 sleep = sleep.min(iv);
@@ -338,6 +362,7 @@ impl CompositorHandler for App {
     fn frame(&mut self, _: &Connection, _: &QueueHandle<Self>, surface: &wl_surface::WlSurface, _: u32) {
         if let Some(s) = self.screen(surface) {
             s.waiting_since = None;
+            s.shown += 1;
             s.event(Event::FrameShown);
         }
     }
@@ -368,6 +393,8 @@ impl OutputHandler for App {
             pool: None,
             last_step: Instant::now(),
             waiting_since: None,
+            shown: 0,
+            stepping: Duration::ZERO,
         });
     }
     fn update_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {}
@@ -429,6 +456,7 @@ fn main() {
         screens: Vec::new(),
         power,
         power_read: Instant::now() + POWER_POLL,
+        stats_at: Instant::now() + STATS_EVERY,
         cfg,
     };
     let mut ev: EventLoop<App> = EventLoop::try_new().expect("event loop");

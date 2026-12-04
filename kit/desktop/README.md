@@ -49,6 +49,7 @@ noitaworld-wallpaper --seed alchemy --cell 3 --fps 20 --battery-fps 8 --pause-be
 
 - `--fps` is the rate on mains power, `--battery-fps` the rate on battery, and below `--pause-below` percent
   charge it holds a still frame. The power supply is read every 5 s.
+- `--stats` logs each surface's state, frames shown per second and mean step time every 10 s.
 - It steps only while the compositor answers frame callbacks, so it stops when the output is off, the session
   is locked or the surface is fully covered, and resumes on the next callback.
 - Start it with the session (niri: `spawn-at-startup "noitaworld-wallpaper" "--seed" "alchemy"`) and turn the
