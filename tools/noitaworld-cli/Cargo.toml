@@ -3,7 +3,6 @@ name = "noitaworld-cli"
 description = "Render world PNGs and soak-test/time the world engine headless"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish = false
 
 [[bin]]

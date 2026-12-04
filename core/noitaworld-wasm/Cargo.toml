@@ -3,7 +3,6 @@ name = "noitaworld-wasm"
 description = "The world engine for the web: the wasm behind core/noitaworld.js (tools/build_world_js.py)"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 publish = false
 
 [lib]

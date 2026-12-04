@@ -8,7 +8,6 @@ default-members = ["core/noitaworld", "tools/noitaworld-cli", "kit/desktop/noita
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
 
 [profile.release]
 opt-level = 3
