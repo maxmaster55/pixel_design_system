@@ -8,9 +8,11 @@
 //!     pause-below  on battery below this charge (%), hold a still frame (default 15)
 //!     stats        every 10 s, log each surface's state, frames shown per second and mean step time
 //!
-//! One surface per output. The CPU paints into wl_shm buffers (no GPU context at all); only cells that changed
-//! are rewritten and damaged. Each surface runs the explicit `Run` state machine below: it steps only while the
-//! compositor keeps answering frame callbacks, so it stops when the output is off, locked or fully covered.
+//! One surface per output. Each step the world grid (640x360 for 1080p at cell 3) is uploaded as a GL texture and
+//! drawn with nearest sampling on the GPU the compositor uses (Mesa EGL only, see gl.rs); without GL it is painted
+//! on the CPU into full-size wl_shm buffers instead. Each surface runs the explicit `Run` state machine below: it
+//! steps only while the compositor keeps answering frame callbacks, so it stops when the output is off, locked or
+//! fully covered.
 use noitaworld::{seed, World};
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState},
@@ -37,6 +39,8 @@ use smithay_client_toolkit::{
     },
 };
 use std::time::{Duration, Instant};
+
+mod gl;
 
 /// How often the power supply is read.
 const POWER_POLL: Duration = Duration::from_secs(5);
@@ -183,16 +187,23 @@ struct Frame {
     shown: Vec<u32>,
 }
 
+/// How a surface's pictures reach the compositor, picked when it is sized.
+enum Paint {
+    /// the grid as a GL texture, scaled up on the GPU the compositor uses (see gl.rs)
+    Gl(gl::GlSurface),
+    /// every cell drawn `cell` x `cell` pixels into wl_shm buffers on the CPU (when GL is not available); the
+    /// compositor then uploads the damaged part of a full-size buffer each frame, which costs it far more
+    Shm { pool: SlotPool, frames: Vec<Frame> },
+}
+
 struct Screen {
     output: wl_output::WlOutput,
     layer: LayerSurface,
     run: Run,
-    scale: i32,
-    /// surface size in logical pixels (buffer pixels = logical * scale)
+    /// surface size in logical pixels
     logical: (u32, u32),
     world: Option<World>,
-    frames: Vec<Frame>,
-    pool: Option<SlotPool>,
+    paint: Option<Paint>,
     last_step: Instant,
     /// when the outstanding frame callback was requested
     waiting_since: Option<Instant>,
@@ -205,68 +216,107 @@ impl Screen {
     fn ready(&self) -> bool {
         self.world.is_some()
     }
-    /// buffer pixels
-    fn size(&self) -> (u32, u32) {
-        (self.logical.0 * self.scale as u32, self.logical.1 * self.scale as u32)
+
+    /// Give back the GL surface, if any.
+    fn release(&mut self, gl: Option<&gl::Gl>) {
+        if let (Some(Paint::Gl(s)), Some(g)) = (self.paint.take(), gl) {
+            g.destroy(s);
+        }
     }
 
-    /// Size the world and buffers for the configured surface.
-    fn build(&mut self, cfg: &Config, shm: &Shm) {
-        let (w, h) = self.size();
-        let cell = cfg.cell.max(1) * self.scale as u32;
+    /// Size the world and the way it is painted for the configured surface.
+    fn build(&mut self, cfg: &Config, shm: &Shm, gl: Option<&gl::Gl>) {
+        self.release(gl);
+        let (w, h) = self.logical;
+        let cell = cfg.cell.max(1);
         let (gw, gh) = (w.div_ceil(cell) as usize, h.div_ceil(cell) as usize);
         let t0 = Instant::now();
         self.world = Some(World::new(gw, gh, seed(&cfg.seed), cfg.biome.as_deref(), 40));
-        let mut pool = SlotPool::new((w * h * 4 * 2) as usize, shm).expect("wl_shm pool");
-        self.frames = (0..2)
-            .map(|_| {
-                let (buffer, _) = pool.create_buffer(w as i32, h as i32, w as i32 * 4, wl_shm::Format::Xrgb8888).expect("buffer");
-                Frame { buffer, shown: vec![0; gw * gh] }
-            })
-            .collect();
-        self.pool = Some(pool);
+        let surface = self.layer.wl_surface();
+        let gl_paint = gl.and_then(|g| {
+            g.surface(surface, (w as i32, h as i32), (gw as i32, gh as i32), cell as i32)
+                .map_err(|e| eprintln!("noitaworld: GL surface failed ({e}), painting on the CPU"))
+                .ok()
+        });
+        self.paint = Some(match gl_paint {
+            Some(s) => Paint::Gl(s),
+            None => {
+                let mut pool = SlotPool::new((w * h * 4 * 2) as usize, shm).expect("wl_shm pool");
+                let frames = (0..2)
+                    .map(|_| {
+                        let (buffer, _) =
+                            pool.create_buffer(w as i32, h as i32, w as i32 * 4, wl_shm::Format::Xrgb8888).expect("buffer");
+                        Frame { buffer, shown: vec![0; gw * gh] }
+                    })
+                    .collect();
+                Paint::Shm { pool, frames }
+            }
+        });
         let b = self.world.as_ref().map(|w| w.biome().name).unwrap_or_default();
-        eprintln!("noitaworld: {w}x{h} px, {gw}x{gh} cells, seed {}, {b}, made in {:?}", cfg.seed, t0.elapsed());
+        let how = if matches!(self.paint, Some(Paint::Gl(_))) { "GL" } else { "shm" };
+        eprintln!("noitaworld: {w}x{h} px, {gw}x{gh} cells, seed {}, {b}, {how}, made in {:?}", cfg.seed, t0.elapsed());
     }
 
-    /// Paint the world's changed cells into a free buffer, damage them, ask for a frame callback, commit.
-    fn present(&mut self, qh: &QueueHandle<App>, cell: u32) {
-        let (w, h) = self.size();
-        let (w, h) = (w as usize, h as usize);
-        let (Some(world), Some(pool)) = (self.world.as_ref(), self.pool.as_mut()) else { return };
-        let Some(frame) = self.frames.iter_mut().find(|f| f.buffer.canvas(pool).is_some()) else { return };
-        let canvas = frame.buffer.canvas(pool).expect("free buffer");
-        let cell = (cell.max(1) * self.scale as u32) as usize;
-        let (gw, src) = (world.w, world.buf());
+    /// Show the world: ask for a frame callback and commit the new picture.
+    fn present(&mut self, qh: &QueueHandle<App>, cell: u32, gl: Option<&gl::Gl>) {
+        let (Some(world), Some(paint)) = (self.world.as_ref(), self.paint.as_mut()) else { return };
         let surface = self.layer.wl_surface();
-        // damage in runs of changed cells per world row
-        for (gy, row) in src.chunks_exact(gw).enumerate() {
-            let shown = &mut frame.shown[gy * gw..(gy + 1) * gw];
-            let mut gx = 0;
-            while gx < gw {
-                if row[gx] == shown[gx] {
-                    gx += 1;
-                    continue;
+        match paint {
+            Paint::Gl(s) => {
+                let Some(g) = gl else { return };
+                surface.frame(qh, surface.clone());
+                if let Err(e) = g.present(s, world.buf()) {
+                    eprintln!("noitaworld: {e}");
+                    return;
                 }
-                let start = gx;
-                while gx < gw && row[gx] != shown[gx] {
-                    let c = row[gx]; // ABGR -> XRGB
-                    let px = (0xff00_0000 | (c & 0xff) << 16 | (c & 0xff00) | (c >> 16 & 0xff)).to_le_bytes();
-                    let (x0, x1) = (gx * cell, ((gx + 1) * cell).min(w));
-                    for y in gy * cell..((gy + 1) * cell).min(h) {
-                        for p in canvas[(y * w + x0) * 4..(y * w + x1) * 4].chunks_exact_mut(4) {
-                            p.copy_from_slice(&px);
+            }
+            Paint::Shm { pool, frames } => {
+                let Some(frame) = frames.iter_mut().find(|f| f.buffer.canvas(pool).is_some()) else { return };
+                let canvas = frame.buffer.canvas(pool).expect("free buffer");
+                let (w, h) = (self.logical.0 as usize, self.logical.1 as usize);
+                let cell = cell.max(1) as usize;
+                let (gw, src) = (world.w, world.buf());
+                // rewrite changed cells; damage whole 16x16-cell chunks merged into runs per chunk row, so the
+                // compositor uploads a few dozen rectangles instead of one per changed run of cells
+                let cw = gw.div_ceil(16);
+                let mut dirty = vec![false; cw * (src.len() / gw).div_ceil(16)];
+                for (gy, row) in src.chunks_exact(gw).enumerate() {
+                    let shown = &mut frame.shown[gy * gw..(gy + 1) * gw];
+                    for gx in 0..gw {
+                        if row[gx] == shown[gx] {
+                            continue;
                         }
+                        let c = row[gx]; // ABGR -> XRGB
+                        let px = (0xff00_0000 | (c & 0xff) << 16 | (c & 0xff00) | (c >> 16 & 0xff)).to_le_bytes();
+                        let (x0, x1) = (gx * cell, ((gx + 1) * cell).min(w));
+                        for y in gy * cell..((gy + 1) * cell).min(h) {
+                            for p in canvas[(y * w + x0) * 4..(y * w + x1) * 4].chunks_exact_mut(4) {
+                                p.copy_from_slice(&px);
+                            }
+                        }
+                        shown[gx] = c;
+                        dirty[gy / 16 * cw + gx / 16] = true;
                     }
-                    shown[gx] = c;
-                    gx += 1;
                 }
-                surface.damage_buffer((start * cell) as i32, (gy * cell) as i32, ((gx - start) * cell) as i32, cell as i32);
+                let span = (16 * cell) as i32;
+                for (cy, row) in dirty.chunks_exact(cw).enumerate() {
+                    let mut cx = 0;
+                    while cx < cw {
+                        let start = cx;
+                        while cx < cw && row[cx] {
+                            cx += 1;
+                        }
+                        if cx > start {
+                            surface.damage_buffer(start as i32 * span, cy as i32 * span, (cx - start) as i32 * span, span);
+                        }
+                        cx += 1;
+                    }
+                }
+                surface.frame(qh, surface.clone());
+                frame.buffer.attach_to(surface).expect("attach");
+                self.layer.commit();
             }
         }
-        surface.frame(qh, surface.clone());
-        frame.buffer.attach_to(surface).expect("attach");
-        self.layer.commit();
         self.waiting_since = Some(Instant::now());
     }
 
@@ -286,6 +336,8 @@ struct App {
     compositor: CompositorState,
     layer_shell: LayerShell,
     shm: Shm,
+    /// None: no usable EGL, surfaces paint on the CPU
+    gl: Option<gl::Gl>,
     screens: Vec<Screen>,
     power: Power,
     power_read: Instant,
@@ -335,7 +387,7 @@ impl App {
                     w.step();
                     s.stepping += t.elapsed();
                 }
-                s.present(qh, self.cfg.cell);
+                s.present(qh, self.cfg.cell, self.gl.as_ref());
                 sleep = sleep.min(iv);
             } else {
                 sleep = sleep.min(due - now);
@@ -346,18 +398,8 @@ impl App {
 }
 
 impl CompositorHandler for App {
-    fn scale_factor_changed(&mut self, _: &Connection, _: &QueueHandle<Self>, surface: &wl_surface::WlSurface, factor: i32) {
-        let (cfg, shm) = (&self.cfg, &self.shm);
-        if let Some(s) = self.screens.iter_mut().find(|s| s.layer.wl_surface() == surface) {
-            if s.scale != factor {
-                s.scale = factor;
-                s.layer.wl_surface().set_buffer_scale(factor);
-                if s.ready() {
-                    s.build(cfg, shm);
-                }
-            }
-        }
-    }
+    // buffers are sized in logical pixels (scale 1); a HiDPI output scales them up
+    fn scale_factor_changed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &wl_surface::WlSurface, _: i32) {}
     fn transform_changed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &wl_surface::WlSurface, _: wl_output::Transform) {}
     fn frame(&mut self, _: &Connection, _: &QueueHandle<Self>, surface: &wl_surface::WlSurface, _: u32) {
         if let Some(s) = self.screen(surface) {
@@ -386,11 +428,9 @@ impl OutputHandler for App {
             output,
             layer,
             run: Run::on_power(self.power),
-            scale: 1,
             logical: (0, 0),
             world: None,
-            frames: Vec::new(),
-            pool: None,
+            paint: None,
             last_step: Instant::now(),
             waiting_since: None,
             shown: 0,
@@ -399,22 +439,36 @@ impl OutputHandler for App {
     }
     fn update_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: wl_output::WlOutput) {}
     fn output_destroyed(&mut self, _: &Connection, _: &QueueHandle<Self>, output: wl_output::WlOutput) {
-        self.screens.retain(|s| s.output != output);
+        let gl = self.gl.as_ref();
+        self.screens.retain_mut(|s| {
+            let keep = s.output != output;
+            if !keep {
+                s.release(gl);
+            }
+            keep
+        });
     }
 }
 
 impl LayerShellHandler for App {
     fn closed(&mut self, _: &Connection, _: &QueueHandle<Self>, layer: &LayerSurface) {
-        self.screens.retain(|s| &s.layer != layer);
+        let gl = self.gl.as_ref();
+        self.screens.retain_mut(|s| {
+            let keep = &s.layer != layer;
+            if !keep {
+                s.release(gl);
+            }
+            keep
+        });
     }
     fn configure(&mut self, _: &Connection, qh: &QueueHandle<Self>, layer: &LayerSurface, c: LayerSurfaceConfigure, _: u32) {
-        let (cfg, shm) = (&self.cfg, &self.shm);
+        let (cfg, shm, gl) = (&self.cfg, &self.shm, self.gl.as_ref());
         let Some(s) = self.screens.iter_mut().find(|s| &s.layer == layer) else { return };
         let logical = (c.new_size.0.max(1), c.new_size.1.max(1));
         if logical != s.logical || !s.ready() {
             s.logical = logical;
-            s.build(cfg, shm);
-            s.present(qh, cfg.cell); // the first picture at once, whatever the state
+            s.build(cfg, shm, gl);
+            s.present(qh, cfg.cell, gl); // the first picture at once, whatever the state
         }
     }
 }
@@ -453,6 +507,9 @@ fn main() {
         compositor: CompositorState::bind(&globals, &qh).expect("wl_compositor"),
         layer_shell: LayerShell::bind(&globals, &qh).expect("wlr-layer-shell (the compositor must support it)"),
         shm: Shm::bind(&globals, &qh).expect("wl_shm"),
+        gl: gl::Gl::new(conn.backend().display_ptr().cast())
+            .map_err(|e| eprintln!("noitaworld: no GL ({e}), painting on the CPU"))
+            .ok(),
         screens: Vec::new(),
         power,
         power_read: Instant::now() + POWER_POLL,

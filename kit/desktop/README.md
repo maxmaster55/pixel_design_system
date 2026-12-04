@@ -41,7 +41,9 @@ noitaworld png --seed max-l5 --cell 6 3840x2160 wall-4k.png   # no --biome: the 
 
 [`noitaworld-wallpaper`](noitaworld-wallpaper) shows the world as it lives (falling sand, flowing liquids,
 fire, gas, particles) on a wlr-layer-shell background surface, one per output (niri, Sway, Hyprland, river).
-The CPU paints wl_shm buffers, so no GPU context is created; only cells that changed are rewritten and damaged.
+Each step uploads the world grid (640x360 for 1080p at cell 3) as a GL texture and draws it with nearest sampling
+on the GPU the compositor uses; it loads only Mesa's EGL, so a discrete NVIDIA GPU stays idle. Without EGL it
+paints on the CPU into full-size wl_shm buffers instead (crisp too, but the compositor then spends far more).
 
 ```sh
 noitaworld-wallpaper --seed alchemy --cell 3 --fps 20 --battery-fps 8 --pause-below 15
@@ -49,6 +51,8 @@ noitaworld-wallpaper --seed alchemy --cell 3 --fps 20 --battery-fps 8 --pause-be
 
 - `--fps` is the rate on mains power, `--battery-fps` the rate on battery, and below `--pause-below` percent
   charge it holds a still frame. The power supply is read every 5 s.
+- Measured on max-l5 (i7-10750H, Intel UHD, 1920x1080, cell 3, 20 fps, 60 s): the wallpaper 2.4% of one core
+  plus niri 2.0% (4.4% together), steps 0.5 ms. The CPU (wl_shm) path cost 4.9% plus 13.4% in niri.
 - `--stats` logs each surface's state, frames shown per second and mean step time every 10 s.
 - It steps only while the compositor answers frame callbacks, so it stops when the output is off, the session
   is locked or the surface is fully covered, and resumes on the next callback.

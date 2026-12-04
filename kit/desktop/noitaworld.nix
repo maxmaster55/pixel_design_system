@@ -1,7 +1,12 @@
 # The world engine's native programs: noitaworld (PNG renders, soak test) and noitaworld-wallpaper (the living
 # Wayland wallpaper). From a checkout or a flake input of this repo:
 #   pkgs.callPackage "${pixel_design_system}/kit/desktop/noitaworld.nix" { }
-{ lib, rustPlatform }:
+{
+  lib,
+  rustPlatform,
+  libglvnd,
+  wayland,
+}:
 
 let
   root = ../..;
@@ -26,6 +31,11 @@ rustPlatform.buildRustPackage {
 
   cargoBuildFlags = [ "-p" "noitaworld-cli" "-p" "noitaworld-wallpaper" ];
   cargoTestFlags = [ "-p" "noitaworld" "-p" "noitaworld-wallpaper" ];
+
+  # the wallpaper dlopen()s EGL/GLES (glvnd, which finds the system's Mesa) and libwayland-client/-egl
+  postFixup = ''
+    patchelf --add-rpath ${lib.makeLibraryPath [ libglvnd wayland ]} $out/bin/noitaworld-wallpaper
+  '';
 
   meta = {
     description = "Seeded, living falling-sand pixel worlds: PNG renderer and Wayland live wallpaper";
