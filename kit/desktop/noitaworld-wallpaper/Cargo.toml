@@ -1,0 +1,11 @@
+[package]
+name = "noitaworld-wallpaper"
+description = "The living Glowgrid world as a Wayland wallpaper (wlr-layer-shell background, CPU-painted wl_shm)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+noitaworld = { path = "../../../core/noitaworld" }
+smithay-client-toolkit = { version = "0.19", default-features = false, features = ["calloop"] }
