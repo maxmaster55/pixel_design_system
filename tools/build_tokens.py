@@ -219,6 +219,7 @@ def world_block():
     w = T["world"]
     liquids = ",".join(f"{k}:{js(v)}" for k, v in w["liquids"].items())
     hot = ",".join(f"{k}:1" for k in w["glowingLiquids"])
+    physics = ",".join(f"{k}:[{v['density']},{v['flow']}]" for k, v in w["liquidPhysics"].items() if k != "description")
     rows = []
     for b in w["biomes"]:
         f = [("k", b["key"]), ("n", b["name"]), ("s", b["shape"]), ("w", b["wall"]), ("t", b["ramp"]), ("o", b["ore"]), ("l", b["light"]),
@@ -229,7 +230,8 @@ def world_block():
     return (WORLD_BEGIN + "// biome: k key,n name,s shape,w wall/sky layers,t terrain ramp dark->lit edge,o ore/glow,l light,q/q2 liquids,\n"
             "// f falls (l liquid, s sand, w wide),sc sand,v vine,x particles,p props,d density,ov vein rate,pm particle rate,ng no glints,m materials\n"
             f"var B=[\n" + ",\n".join(rows) + "];\n"
-            f"var LQ={{{liquids}}},HOT={{{hot}}};\n" + WORLD_END)
+            "// LP liquid physics: [density, flow]\n"
+            f"var LQ={{{liquids}}},HOT={{{hot}}},LP={{{physics}}};\n" + WORLD_END)
 
 
 def world_js():

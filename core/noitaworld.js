@@ -1,19 +1,30 @@
-/* NoitaWorld: seeded, colourful falling-sand pixel worlds for the Glowgrid world layer. No dependencies.
+/* NoitaWorld: seeded, colourful, living falling-sand pixel worlds for the Glowgrid world layer. No dependencies.
 
    NoitaWorld.draw(canvas, { seed, biome, cell, fps })  paint and animate a world into a canvas; returns { stop(), seed, biome }
      seed   number or string (strings are FNV-1a hashed). Same seed, same world. Record it on every scene.
      biome  optional key, name or index from NoitaWorld.biomes; omitted = the seed picks it
      cell   screen pixels per world pixel (3 default, 4 for hero art); the canvas is sized by CSS
      fps    animation rate (12 default). Under prefers-reduced-motion one still frame is drawn.
-   NoitaWorld.make(w, h, opts)    the world without a canvas: { w, h, buf (Uint32 ABGR), step(), biome, seed }
+   NoitaWorld.make(w, h, opts)    the world without a canvas: { w, h, buf (Uint32 ABGR), step(), biome, seed, count, budget }
+     step() advances the simulation one frame and returns buf. count/budget: cells per material (NoitaWorld.materials).
+     opts.warm  frames simulated before the first picture (40 default)
    NoitaWorld.info(seed, biome)   { seed, key, name, light, materials, props } for captions and readouts
    NoitaWorld.seed(value)         the numeric seed a value hashes to
    NoitaWorld.biomes              the biome table (key, name, ramp, wall, ore, light, liquid, materials, props)
 
    Pipeline: 1 terrain (noise + cellular smoothing, or dunes / isles / vault / temple shapes), 2 depth-shaded
-   solids with ore veins, 3 liquids poured and settled by simulation, 4 sand pours and falls, 5 props,
-   6 stepped three-ring light halos, 7 scrolling wall layer, 8 composed base, 9 per-frame animation
-   (sand, shimmer, falls, flicker, particles). The biome and liquid colours come from tokens.json "world". */
+   solids with ore veins and loose bits, 3 liquids poured, sources placed (springs over falls, sand pours, drips)
+   and all of it settled by the simulation, 4 props, 5 stepped three-ring light halos, 6 scrolling wall layer and
+   the lit palette, 7 the living world: one simulation step, particles and a paint per frame.
+   Simulation: a falling-sand cellular automaton on the world grid. Powders fall, slide to their angle of repose
+   and sink through liquids; liquids fall, flow, level and order by density (tokens.json world.liquidPhysics);
+   lava turns water-like liquids to steam and itself to rubble, melts ice and snow, and lights what burns; fire
+   spreads through vines, fungus and oil, leaving ash and smoke; steam and smoke rise and fade (steam can fall
+   again as water). Sources (springs, pours, drips, vents, torches, snow, embers) keep a world alive, and every
+   material has a budget: past it, resting surfaces evaporate and sources pause, so a world never floods or
+   drains. Burnt growth regrows. Rows run bottom-up, alternating left/right each frame; only the 16x16 chunks
+   that changed last frame (plus a few stirred at random) are simulated. Same seed, same world, frame by frame.
+   The biome and liquid colours come from tokens.json "world". */
 (function(G){
 var MI=Math.imul,fl=Math.floor,ab=Math.abs,P=128;
 function C(h){var n=parseInt(h,16);return(255<<24|(n&255)<<16|(n&65280)|n>>>16)>>>0}
@@ -40,120 +51,194 @@ var B=[
 {k:'maw',n:'Ashen Maw',s:'cave',w:['160204','260408','3e060c'],t:['1e0606','380a0c','580e12','7c1418','ff3426'],o:'b88a70',l:'ff3a24',q:'blood',q2:'lava',f:'l',x:'ash,ember,ember',p:'skull,skull,skull,torch,candle',d:0.5,ov:0.005,pm:0.3,ng:1,m:'flesh rock, bone, blood, lava'},
 {k:'prism',n:'Prism Grotto',s:'cave',w:['0c0820','150f36','231a54'],t:['1a1640','28225e','3a3282','4e46a6','8ae8ff'],o:'ff78f0',l:'6af0ff',q:'glow',f:'',x:'spark',p:'crystal,crystal,crystal2,crystal2,crystal2,potion',d:0.48,m:'prism rock, crystal, glow water'},
 {k:'sanctum',n:'Gilded Sanctum',s:'temple',w:['2a2216','3a3020','4c3e28'],t:['5c4a2c','8a7046','b89c6a','e0c894','fff6dc'],o:'ffd23a',l:'ffe48a',q:'water',f:'s',sc:['ffd860','e8b83c'],x:'mote',p:'candle,candle,candle,banner,banner,chest,potion',d:0.55,m:'white stone, gold trim, holy water, gold dust'}];
-var LQ={water:['1e4fa0','3a7ee0','9ad4ff'],lava:['c0300a','f06a18','ffd048'],toxic:['3a7a10','6ab828','d0f868'],blood:['500810','8a1020','e03a4a'],oil:['141008','2a2214','6a5a3a'],slime:['5a1080','9a30c8','f090ff'],ice:['5a9ad0','9ad0f0','eafaff'],glow:['106a8a','20b8d0','b0faff']},HOT={lava:1,toxic:1,slime:1,glow:1};
+// LP liquid physics: [density, flow]
+var LQ={water:['1e4fa0','3a7ee0','9ad4ff'],lava:['c0300a','f06a18','ffd048'],toxic:['3a7a10','6ab828','d0f868'],blood:['500810','8a1020','e03a4a'],oil:['141008','2a2214','6a5a3a'],slime:['5a1080','9a30c8','f090ff'],ice:['5a9ad0','9ad0f0','eafaff'],glow:['106a8a','20b8d0','b0faff']},HOT={lava:1,toxic:1,slime:1,glow:1},LP={water:[10,4],lava:[20,1],toxic:[12,3],blood:[11,3],oil:[8,4],slime:[14,1],glow:[10,4]};
 // </generated: world>
 var FX={w:'6a4020',W:'8a5a30',b:'e8e0c8',B:'a89c80',k:'1a1418',g:'b8c0d0',Y:'e8b83c',y:'9a6a1a',I:'bfeaff',i:'ffffff',G:'3aa030',s:'e8d8e8',F:'ffb030',X:'d02838'};
-// sprites: a anchor (f floor,c ceiling), s rows, r light radius
+// sprites: a anchor (f floor,c ceiling), s rows, r light radius, o ore-coloured light, bl blinks, g grows (burns, regrows)
 var SP={torch:{a:'f',s:['.F.','FFF','.F.','.w.','.w.','.W.'],r:10},candle:{a:'f',s:['F','Y','b','b','B'],r:6},
 crystal:{a:'f',s:['...c...','..cC..c','..cCDcC','.ccCDCD','.cCCDCD','cCCCDDD'],r:9},crystal2:{a:'f',s:['..e..','.eE..','.eEH.','eEEHe','eEEHH','EEEHH','EEHHH'],r:9,o:1},
-mush:{a:'f',s:['.cCCc.','CCcCCC','CCCCcC','..ss..','..ss..','..ss..'],r:7},mush2:{a:'f',s:['.CC.','CcCC','.s..','.s..'],r:4},
+mush:{a:'f',s:['.cCCc.','CCcCCC','CCCCcC','..ss..','..ss..','..ss..'],r:7,g:1},mush2:{a:'f',s:['.CC.','CcCC','.s..','.s..'],r:4,g:1},
 chest:{a:'f',s:['.yyyy.','yYYYYy','yyYyyy','yYkYYy','yyyyyy']},potion:{a:'f',s:['.k.','.g.','gPg','PPP','gPg'],r:5},
-skull:{a:'f',s:['.bbb.','bkbkb','.bBb.','bBbBb']},cactus:{a:'f',s:['.G..','.G.G','GGGG','.G..','.G..']},flower:{a:'f',s:['.O.','OYO','.G.','.G.']},
+skull:{a:'f',s:['.bbb.','bkbkb','.bBb.','bBbBb']},cactus:{a:'f',s:['.G..','.G.G','GGGG','.G..','.G..'],g:1},flower:{a:'f',s:['.O.','OYO','.G.','.G.'],g:1},
 icicle:{a:'c',s:['III','IiI','.I.','.I.','.i.']},lamp:{a:'c',s:['k','L'],r:5,bl:1},banner:{a:'c',s:['YYY','XXX','XYX','XXX','X.X']}};
+// particles: colours, vx, vy, jitter, gravity, life, spawn (L near lights, S liquid surfaces, A anywhere, T top, Q in liquid), blinks
 var PK={ember:['fff0a0 ffb030 ff6018',0,-.45,.35,0,34,'L'],smoke:['4a3c3c 5e4a46 3a2e30',0,-.22,.2,0,60,'S'],snow:['ffffff d8f0ff a8d8ff',0,.32,.3,0,300,'T'],
-spore:['ffa0f0 e060ff 80fff0',0,-.12,.25,0,120,'A'],fly:['f4ff78 c8ff30',0,0,.5,0,150,'A',1],petal:['ffb0d8 fff0f8 ff7ab0',.15,.22,.25,0,300,'T'],
+spore:['ffa0f0 e060ff 80fff0',0,-.12,.25,0,120,'L'],fly:['f4ff78 c8ff30',0,0,.5,0,150,'A',1],petal:['ffb0d8 fff0f8 ff7ab0',.15,.22,.25,0,300,'T'],
 bubble:['',0,-.3,.15,0,60,'Q'],spark:['ffffff ff9af8 a0f8ff',0,0,0,0,10,'L',1],mote:['fff4b0 ffd860',0,-.12,.2,0,140,'A'],ash:['a09090 6a5a5a ff5030',.05,.18,.25,0,200,'T'],
 dust:['c0aa88 8a7a60',.08,.02,.15,0,150,'A'],splash:['',0,-.7,.3,.14,12,'']};
+// materials. kind: 0 air, 1 still (terrain, props, ice, growth), 2 powder, 3 liquid, 4 gas, 5 fire. Liquids follow tokens.json.
+var LN=Object.keys(LP),MN=['air','rock','brick','prop','ice','vine','fungus','sand','snow','ash','rubble','steam','smoke','fire'].concat(LN),NM=MN.length,
+ICE=4,VIN=5,FUN=6,SND=7,SNW=8,ASH=9,RUB=10,STM=11,SMK=12,FIR=13,L0=14,WAT=L0+LN.indexOf('water'),LAV=L0+LN.indexOf('lava'),OIL=L0+LN.indexOf('oil'),
+KD0=new Uint8Array(NM),DN=new Int8Array(NM),FW=new Uint8Array(NM),BT=new Uint8Array(NM),RP=new Float32Array(NM),LF=new Uint8Array(NM),
+MC={7:0,8:'ffffff eaf6ff d8f0ff',9:'a09090 8a7a7a 6a5a5a',11:'d8e8f0 f4f8fa',12:'4a3c3c 5e4a46'},FC='fff0a0 ffd040 ff9020 ff6a10'.split(' ').map(C);
+KD0.set([0,1,1,1,1,1,1,2,2,2,2,4,4,5]);DN.set([0,127,127,127,10,127,127,30,20,22,40,-1,-1,127]);FW[ICE]=3;
+LN.forEach(function(n,j){KD0[L0+j]=3;DN[L0+j]=LP[n][0];FW[L0+j]=LP[n][1]});
+BT[VIN]=40;BT[FUN]=70;BT[OIL]=24;RP[SND]=.9;RP[SNW]=.3;RP[ASH]=.6;RP[RUB]=.45;LF[STM]=90;LF[SMK]=50; // burn frames, slide chance, gas life
+function lid(n){return n=='ice'?ICE:L0+LN.indexOf(n)}
 function pick(o,r){var i=fl(r()*B.length);if(o!=null){for(var j=0;j<B.length;j++)if(B[j].k==o||B[j].n==o||j===o)i=j}return B[i]}
 function make(gw,gh,o){o=o||{};
-var seed=S(o.seed==null?0:o.seed),r=M(seed),b=pick(o.biome,r),ra=M(seed^0x9e3779b9),nz=NZ(r),N=gw*gh,i,j,x,y,k,
-m=new Uint8Array(N),col=new Uint32Array(N),pc=new Uint32Array(N),pp=new Uint8Array(N),dp=new Uint8Array(N),near=new Uint8Array(N),lv=new Uint8Array(N),lk=new Uint8Array(N),
-base=new Uint32Array(N),buf=new Uint32Array(N),T=b.t.map(C),W=b.w.map(C),O=C(b.o),L=C(b.l),WH=C('ffffff'),BK=C('000000'),sky=b.s=='dunes'||b.s=='isles',
-lights=[],LC=[],flick=[],blink=[],glint=[],surf=[],liq=[],falls=[],sandE=[],grains=[],ps=[],af=[],fr=0,sc=(b.sc||[b.t[4],b.t[3]]).map(C),
-sz=Math.max(9,Math.min(40,gh/4)),at=function(x,y){return x<0||y<0||x>=gw||y>=gh?1:m[y*gw+x]},R=function(a,c){a=fl(a);return a+fl(r()*(fl(c)-a+1))};
+var seed=S(o.seed==null?0:o.seed),r=M(seed),b=pick(o.biome,r),ra=M(seed^0x9e3779b9),nz=NZ(r),N=gw*gh,i,j,x,y,k,t,
+m=new Uint8Array(N),col=new Uint32Array(N),pc=new Uint32Array(N),pp=new Uint8Array(N),dp=new Uint8Array(N),lv=new Uint8Array(N),lk=new Uint8Array(N),
+buf=new Uint32Array(N),T=b.t.map(C),W=b.w.map(C),O=C(b.o),L=C(b.l),WH=C('ffffff'),BK=C('000000'),sky=b.s=='dunes'||b.s=='isles',open=b.s=='isles',
+lights=[],LC=[],flick=[],blink=[],glint=[],surf=[],liq=[],ps=[],fr=0,sc=(b.sc||[b.t[4],b.t[3]]),
+sz=Math.max(9,Math.min(40,gh/4)),at=function(x,y){return x<0||y<0||x>=gw||y>=gh?1:m[y*gw+x]},R=function(a,c){a=fl(a);return a+fl(r()*(fl(c)-a+1))},
+// simulation state: shade (palette index), life, fall speed, last tick moved; chunk wake flags; counts and budgets
+KD=KD0.slice(),sh=new Uint16Array(N),lf=new Uint8Array(N),vy=new Uint8Array(N),tk=new Uint8Array(N),cnt=new Int32Array(NM),bud=new Float32Array(NM),dec=new Float32Array(NM),
+CW=gw+15>>4,CH=gh+15>>4,aw=new Uint8Array(CW*CH),nx=new Uint8Array(CW*CH).fill(1),tick=0,rs=(seed^0x5bd1e995)|0||1,E=[],loose=[],grow=[],
+PCo=[],PFa=[],PMap=new Map(),MS=[],LI=[],LQC=[],PM=Math.max(10,fl(N/380*(b.pm||1))),xs=b.x.split(',');
+// palette: every colour a cell can show, with how strongly light tints it (0 none, 1 solids and liquids, 2 background)
+function pal(c,f,nw){var key=c*4+f,v=nw?null:PMap.get(key);if(v==null){v=PCo.length;PCo.push(c);PFa.push(f);if(!nw)PMap.set(key,v)}return v}
+for(t=SND;t<NM;t++)if(MC[t]!=null)MS[t]=(MC[t]?MC[t].split(' '):sc).map(function(c){return pal(C(c),1)});
+MS[RUB]=[pal(X(T[1],BK,.25),1),pal(T[0],1)];var FP=pal(FC[0],0,1);FC.slice(1).forEach(function(c){pal(c,0,1)});
+LN.concat('ice').forEach(function(n){var Q=LQ[n].map(C);t=lid(n);LI[t]=pal(Q[0],1,1);pal(Q[1],1,1);pal(Q[2],1,1);LQC[t]=Q[2]});
 // 1 terrain
-var dm=o.demo;if(dm)for(i=0;i<N;i++)m[i]=i<2*gw||i>=N-3*gw?1:0;else if(sky){var ph=r()*6;for(x=0;x<gw;x++){var hg=b.s=='dunes'?gh*.55+Math.sin(x*.05+ph)*gh*.07+(nz(x,0,24)-.5)*gh*.2:gh+9;
+if(sky){var ph=r()*6;for(x=0;x<gw;x++){var hg=b.s=='dunes'?gh*.55+Math.sin(x*.05+ph)*gh*.07+(nz(x,0,24)-.5)*gh*.2:gh+9;
  for(y=0;y<gh;y++)m[y*gw+x]=y>hg&&!(y>hg+5&&nz(x,y,sz*.7)>.62)?1:0}
- if(b.s=='isles')for(k=2+fl(gw/55);k--;){var cx=R(0,gw),cy=R(gh*.22,gh*.82),hw=R(7,Math.max(9,gw/7));for(x=cx-hw;x<=cx+hw;x++){var t=(x-cx)/hw,tp=cy-fl(nz(x,cy,6)*3),bt=cy+fl((1-t*t)*hw*.6*(.5+nz(x,cy*2,4)*.7));for(y=tp;y<=bt;y++)if(x>=0&&x<gw&&y>=0&&y<gh)m[y*gw+x]=1}}
+ if(b.s=='isles')for(k=2+fl(gw/55);k--;){var cx=R(0,gw),cy=R(gh*.22,gh*.82),hw=R(7,Math.max(9,gw/7));for(x=cx-hw;x<=cx+hw;x++){var tt=(x-cx)/hw,tp=cy-fl(nz(x,cy,6)*3),bt=cy+fl((1-tt*tt)*hw*.6*(.5+nz(x,cy*2,4)*.7));for(y=tp;y<=bt;y++)if(x>=0&&x<gw&&y>=0&&y<gh)m[y*gw+x]=1}}
  else{var px=R(gw*.2,gw*.8),py=0;while(py<gh-1&&!m[py*gw+px])py++;var pH=R(8,gh*.28);for(j=0;j<pH;j++)for(x=px-pH+j;x<=px+pH-j;x++)if(x>=0&&x<gw&&py-j>0)m[(py-j)*gw+x]=2}}
 else{for(y=0;y<gh;y++)for(x=0;x<gw;x++){var e=Math.min(y,gh-1-y)/gh;m[y*gw+x]=nz(x,y,sz)+(e<.14?(.14-e)*3:0)>b.d?1:0}
  for(k=0;k<2;k++){var m2=m.slice();for(y=0;y<gh;y++)for(x=0;x<gw;x++){var c=0;for(j=-1;j<2;j++)for(var q=-1;q<2;q++)if(j|q)c+=at(x+q,y+j)?1:0;i=y*gw+x;m2[i]=c>4?1:c<4?0:m[i]}m=m2}
  if(b.s!='cave')for(k=2+fl(N/7000);k--;){var rw=R(12,30),rh=R(8,14),rx=R(0,gw-rw),ry=R(2,gh-rh-2);for(y=ry;y<ry+rh;y++)for(x=rx;x<rx+rw;x++){i=y*gw+x;m[i]=y<ry+2||y>=ry+rh-2||x<rx+2||x>=rx+rw-2?(m[i]||y>=ry+rh-2||y<ry+2?2:0):0}}}
-// 2 depth + colour of solids
+// 2 depth + colour of solids; loose bits (rock hanging by two neighbours or fewer) will fall one day as rubble
 for(i=0;i<N;i++)dp[i]=m[i]?9:0;
 for(k=1;k<6;k++)for(y=0;y<gh;y++)for(x=0;x<gw;x++){i=y*gw+x;if(dp[i]==9&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)||!at(x,y+1)||(k>1&&(dp[i-1]==k-1||dp[i+1]==k-1||(y&&dp[i-gw]==k-1)||(y<gh-1&&dp[i+gw]==k-1)))))dp[i]=k}
 for(y=0;y<gh;y++)for(x=0;x<gw;x++){i=y*gw+x;var d=dp[i];if(!d)continue;
  if(m[i]==2){var br=b.s=='vault'?(x%8==0||y%5==0):(y%3==2||(x+(fl(y/3)%2)*3)%6==0);col[i]=br?T[1]:(b.s=='vault'&&x%8==1&&y%5==1?O:!at(x,y-1)?T[4]:T[3]);if(br&&b.s=='temple'&&y%9==2)col[i]=O;continue}
  var tx=nz(x*2,y*3,6,0),dz=(x+y)&1,ix=d==1?(!at(x,y-1)?4:3):d==2?(tx>.45||dz?3:2):1+(tx>.58||(tx>.54&&dz)?1:0)-(tx<.36||(tx<.4&&dz)?1:0);col[i]=T[ix];
  if(d==2&&!at(x,y-2)&&!at(x,y-3)&&b.v&&r()<.3)col[i]=T[4];
- var ov=nz(x+300,y,7,0);if(d>1&&ab(ov-.5)<(b.ov||.022)){col[i]=X(O,BK,(x+y)&1?0:.3);if(d<4&&glint.length<300)glint.push(i)}}
-// 3 liquids: pour, then settle by simulation; 4 falls
-var QN=[],qt=new Uint8Array(N),LL=[];
-function pour(x,y,qn,amt){var qi=QN.indexOf(qn);if(qi<0){qi=QN.length;QN.push(qn)}while(y<gh-1&&!m[(y+1)*gw+x])y++;
- for(var c=0;c<amt;c++){var X0=x+(c%7)-3,Y0=y-fl(c/7);if(X0<0||X0>=gw||Y0<0)break;var ii=Y0*gw+X0;if(!m[ii]){m[ii]=3;qt[ii]=qi;LL.push(ii)}}}
-var FE=[];if(dm=='waterfall'){FE.push([gw>>1,2,2,'water']);pour(gw>>1,gh-4,'water',gw*2)}if(dm=='lava')pour(gw>>1,gh-4,'lava',gw*3);for(k=dm?0:R(1,3)*(b.f?1:0);k--;)for(var tr=0;tr<40;tr++){x=R(2,gw-4);y=R(1,gh-2);if(m[y*gw+x])continue;while(y>0&&!m[(y-1)*gw+x])y--;if(!y||(sky&&y<3))continue;i=y*gw+x;
- var sand=b.f.indexOf('s')>=0&&(b.f.indexOf('l')<0||r()<.5);if(sand){sandE.push({i:i,n:0,c:R(60,180)});break}
- var w=b.f.indexOf('w')>=0?R(2,3):R(1,2),y1=y;while(y1<gh&&!at(x,y1)&&!at(x+w-1,y1))y1++;if(y1-y<10)continue;var qn=b.q=='ice'?'water':b.q;FE.push([x,y,w,qn]);if(y1<gh)pour(x,y1-1,qn,R(40,90));break}
-for(k=dm?0:2+fl(N/4000);k--;){x=R(4,gw-5);y=R(1,gh-2);if(!m[y*gw+x])pour(x,y,b.q2&&r()<.3?b.q2:b.q,R(20,70))}
-for(var it=0;it<200;it++)for(j=LL.length-1;j>=0;j--){i=LL[j];x=i%gw;var bl=i+gw,to=-1;if(bl>=N){m[i]=0;LL.splice(j,1);continue}
- if(!m[bl])to=bl;else{var dx=r()<.5?-1:1;if(x+dx>=0&&x+dx<gw&&!m[bl+dx]&&!m[i+dx])to=bl+dx;else if(x+dx>=0&&x+dx<gw&&!m[i+dx])to=i+dx;else if(x-dx>=0&&x-dx<gw&&!m[i-dx])to=i-dx}
- if(to>=0){m[to]=3;qt[to]=qt[i];m[i]=0;LL[j]=to}}
-for(j=0;j<LL.length;j++){i=LL[j];var qn=QN[qt[i]],Q=LQ[qn].map(C),up=i<gw?0:m[i-gw],up2=i<2*gw?0:m[i-2*gw];x=i%gw;y=(i-x)/gw;
- col[i]=up!=3?Q[1]:up2!=3?((x+y)&1?Q[1]:Q[0]):Q[0];liq.push(i,Q[2]);if(up!=3&&!up){if(qn!='ice')surf.push(i,Q[1],Q[2]);else col[i]=Q[2];if(HOT[qn]&&x%8==4)lights.push([x,y,7,Q[1]])}}
-FE.forEach(function(f){var x=f[0],y=f[1],y1=y,Q=LQ[f[3]].map(C);while(y1<gh&&!at(x,y1)&&!at(x+f[2]-1,y1))y1++;falls.push([x,y,y1,f[2],Q]);if(HOT[f[3]])for(var j=y;j<y1;j+=8)lights.push([x,j,6,Q[1]])});
-// 5 props
+ var ov=nz(x+300,y,7,0);if(d>1&&ab(ov-.5)<(b.ov||.022)){col[i]=X(O,BK,(x+y)&1?0:.3);if(d<4&&glint.length<300)glint.push(i)}
+ if(d==1&&y<gh-1&&!m[i+gw]){var nb=0;for(j=-1;j<2;j++)for(q=-1;q<2;q++)if((j|q)&&at(x+q,y+j))nb++;if(nb<3)loose.push(i)}}
+for(i=0;i<N;i++)if(m[i])sh[i]=pal(col[i],1);
+if(b.s=='dunes')for(x=0;x<gw;x++){for(y=0;y<gh&&!m[y*gw+x];y++);for(k=0;k<3&&y+k<gh;k++)if(m[(y+k)*gw+x]==1)m[(y+k)*gw+x]=SND} // loose dune skin
+// 3 liquids poured, sources placed, then the simulation settles everything
+var QN=[];
+function pour(x,y,qn,amt){t=lid(qn);if(QN.indexOf(t)<0)QN.push(t);while(y<gh-1&&!m[(y+1)*gw+x])y++;
+ for(var c=0;c<amt;c++){var X0=x+(c%7)-3,Y0=y-fl(c/7);if(X0<0||X0>=gw||Y0<0)break;var ii=Y0*gw+X0;if(!m[ii])m[ii]=t}}
+function ceil(w,min){for(var tr=0;tr<40;tr++){var x=R(2,gw-2-w),y=R(1,gh-2);if(m[y*gw+x])continue;while(y>0&&!m[(y-1)*gw+x])y--;if(!y||(sky&&y<3))continue;
+ var y1=y;while(y1<gh&&!at(x,y1)&&!at(x+w-1,y1))y1++;if(y1-y>=min)return[x,y,y1]}}
+var sandRoom=0,wide=b.f.indexOf('w')>=0;
+for(k=b.f?R(1,3):0;k--;){var sand=b.f.indexOf('s')>=0&&(b.f.indexOf('l')<0||r()<.5),w=sand?R(1,2):wide?R(2,3):R(1,2),s=ceil(w,sand?20:10);if(!s)continue;
+ if(sand){E.push({i:s[1]*gw+s[0],w:w,t:SND,p:.6});sandRoom+=.4*(s[2]-s[1])*(s[2]-s[1]);continue}
+ var qn=b.q=='ice'?'water':b.q;E.push({i:s[1]*gw+s[0],w:w,t:lid(qn),p:1});if(s[2]<gh)pour(s[0],s[2]-1,qn,R(40,90));
+ if(HOT[qn])for(j=s[1];j<s[2];j+=8)lights.push([s[0],j,6,C(LQ[qn][1]),1])}
+for(k=2+fl(N/4000);k--;){x=R(4,gw-5);y=R(1,gh-2);if(!m[y*gw+x])pour(x,y,b.q2&&r()<.3?b.q2:b.q,R(20,70))}
+for(k=3+fl(N/9000);QN.length&&k--;){s=ceil(1,6);if(s){t=QN[k%QN.length];E.push({i:s[1]*gw+s[0],w:1,t:t==ICE?WAT:t,p:1/45})}} // drips
+for(i=0;i<N;i++)cnt[m[i]]++;
+for(t=0;t<NM;t++)bud[t]=cnt[t]*1.2+N/300;bud[SND]=cnt[SND]+Math.min(N/60,sandRoom);bud[FIR]=N/150;
+KD[ICE]=3;for(k=0;k<150;k++)sim();KD[ICE]=1;
+// 4 props
 function fits(s,x0,y0){for(var a=0;a<s.length;a++)for(var c=0;c<s[a].length;c++)if(s[a][c]!='.'){var X0=x0+c,Y0=y0+a;if(X0<0||Y0<0||X0>=gw||Y0>=gh)return 0;var ii=Y0*gw+X0;if(m[ii]||pp[ii])return 0}return 1}
-function put(ii,c){pc[ii]=c;pp[ii]=1}
-var PO=['86e03a','4a9cff','ff7a22','c070ff'].map(C),pl=dm?[dm]:b.p.split(','),VC=C(b.v||'3aa030');
-for(var placed=0,tg=dm?1:Math.max(12,fl(N/600)),k=tg*12;k--&&placed<tg;){var nm=pl[fl(r()*pl.length)],sp=SP[nm];x=dm?gw>>1:R(1,gw-2);y=dm?gh>>1:R(1,gh-2);if(m[y*gw+x]||!sp&&!/pipe|vine|ruin/.test(nm))continue;
- var up=sp?sp.a=='c':nm=='vine';if(nm=='pipe'){var x1=x;while(x1<gw-1&&!m[y*gw+x1]&&!m[(y+1)*gw+x1])x1++;if(x1-x<10)continue;for(j=x;j<x1;j++){put(y*gw+j,j%8==0?O:T[4]);put((y+1)*gw+j,j%8==0?O:T[2])}placed++;continue}
- if(up)while(y>0&&!m[(y-1)*gw+x])y--;else while(y<gh-1&&!m[(y+1)*gw+x])y++;if(y<=0||y>=gh-1||m[(up?y-1:y+1)*gw+x]==3)continue;
- if(nm=='vine'){var vl=R(4,16);for(j=0;j<vl&&y+j<gh&&!m[(y+j)*gw+x]&&!pp[(y+j)*gw+x];j++){put((y+j)*gw+x,VC);if(j%3==1&&x+(j&2?1:-1)>=0&&x+(j&2?1:-1)<gw&&!m[(y+j)*gw+x+(j&2?1:-1)])put((y+j)*gw+x+(j&2?1:-1),X(VC,WH,.3))}
+function put(ii,c,kd){pc[ii]=c;pp[ii]=kd||3}
+var PO=['86e03a','4a9cff','ff7a22','c070ff'].map(C),pl=b.p.split(','),VC=C(b.v||'3aa030');
+for(var placed=0,tg=Math.max(12,fl(N/600)),k=tg*12;k--&&placed<tg;){var nm=pl[fl(r()*pl.length)],sp=SP[nm];x=R(1,gw-2);y=R(1,gh-2);if(m[y*gw+x]||!sp&&!/pipe|vine|ruin/.test(nm))continue;
+ var up=sp?sp.a=='c':nm=='vine';if(nm=='pipe'){var x1=x;while(x1<gw-1&&!m[y*gw+x1]&&!m[(y+1)*gw+x1])x1++;if(x1-x<10)continue;for(j=x;j<x1;j++){put(y*gw+j,j%8==0?O:T[4]);put((y+1)*gw+j,j%8==0?O:T[2])}
+  if(y<gh-3&&!m[(y+2)*gw+x1-1])E.push({i:(y+2)*gw+x1-1,w:1,t:WAT,p:1/30});placed++;continue} // pipes drip
+ if(up)while(y>0&&!m[(y-1)*gw+x])y--;else while(y<gh-1&&!m[(y+1)*gw+x])y++;if(y<=0||y>=gh-1||KD[m[(up?y-1:y+1)*gw+x]]>2)continue;
+ if(nm=='vine'){var vl=R(4,16);for(j=0;j<vl&&y+j<gh&&!m[(y+j)*gw+x]&&!pp[(y+j)*gw+x];j++){put((y+j)*gw+x,VC,VIN);if(j%3==1&&x+(j&2?1:-1)>=0&&x+(j&2?1:-1)<gw&&!m[(y+j)*gw+x+(j&2?1:-1)])put((y+j)*gw+x+(j&2?1:-1),X(VC,WH,.3),VIN)}
   if(r()<.3&&j>2){put((y+j-1)*gw+x,O);lights.push([x,y+j-1,5,O])}placed++;continue}
- if(nm=='ruin'){var rw=R(6,14),rh=R(4,9);for(j=0;j<rw;j++){var ch=rh-R(0,3);for(var a=0;a<ch;a++){var X0=x-(rw>>1)+j,Y0=y-a;if(X0<0||X0>=gw||Y0<0||m[Y0*gw+X0]||pp[Y0*gw+X0])continue;var mo=a%3==2||(X0+(fl(a/3)%2)*3)%6==0;put(Y0*gw+X0,a==ch-1&&b.v?VC:mo?T[1]:X(T[3],WH,.18))}}placed++;continue}
+ if(nm=='ruin'){var rw=R(6,14),rh=R(4,9);for(j=0;j<rw;j++){var rc=rh-R(0,3);for(var a=0;a<rc;a++){var X0=x-(rw>>1)+j,Y0=y-a;if(X0<0||X0>=gw||Y0<0||m[Y0*gw+X0]||pp[Y0*gw+X0])continue;var mo=a%3==2||(X0+(fl(a/3)%2)*3)%6==0;put(Y0*gw+X0,a==rc-1&&b.v?VC:mo?T[1]:X(T[3],WH,.18),a==rc-1&&b.v?VIN:3)}}placed++;continue}
  var s=sp.s,h=s.length,ww=s[0].length,x0=x-(ww>>1),y0=up?y:y-h+1;if(!fits(s,x0,y0))continue;var pv=PO[fl(r()*4)],lc=sp.o?O:nm=='potion'?pv:L,
  cm={C:L,c:X(L,WH,.5),D:X(L,BK,.45),E:O,e:X(O,WH,.5),H:X(O,BK,.45),O:O,L:L,P:pv,R:T[3],r:T[1]};
- for(a=0;a<h;a++)for(var c=0;c<ww;c++){var q=s[a][c];if(q=='.')continue;var ii=(y0+a)*gw+x0+c;put(ii,cm[q]||C(FX[q]));if(q=='F')flick.push(ii);if(sp.bl&&q=='L')blink.push(ii,cm[q])}
- placed++;if(sp.r)lights.push([x,up?y0+h:y0+1,sp.r,lc])}
+ for(a=0;a<h;a++)for(var c=0;c<ww;c++){var q=s[a][c];if(q=='.')continue;var ii=(y0+a)*gw+x0+c;put(ii,cm[q]||C(FX[q]),sp.g?FUN:3);if(q=='F')flick.push(ii);if(sp.bl&&q=='L')blink.push(ii,cm[q])}
+ placed++;if(sp.r)lights.push([x,up?y0+h:y0+1,sp.r,lc,nm=='torch'||nm=='candle'])}
 if(b.s=='dunes'){var sx=fl(gw*.78),sy=fl(gh*.14);for(y=-3;y<=3;y++)for(x=-3;x<=3;x++)if(x*x+y*y<12&&!m[(sy+y)*gw+sx+x])put((sy+y)*gw+sx+x,C('fff8d0'));lights.push([sx,sy,16,C('fff0b0')])}
-// 6 stepped light
-var AM=[0,.12,.24,.38];lights.forEach(function(l){var lr=l[2],ci=LC.indexOf(l[3]);if(ci<0){ci=LC.length;LC.push(l[3])}if(ci>60)return;
+for(i=0;i<N;i++)if(pp[i]){cnt[m[i]]--;cnt[m[i]=pp[i]]++;sh[i]=pal(pc[i],0);if(BT[pp[i]])grow.push(i,pp[i],sh[i])}
+// settled liquids: surfaces (smoke and shimmer), bodies (bubbles), glowing surfaces light up, lava vents smoke; ice gets its shading
+for(i=gw;i<N;i++){t=m[i];x=i%gw;if(t==ICE){var u=m[i-gw];sh[i]=LI[ICE]+(u!=ICE?2:m[i-2*gw]!=ICE?(x+fl(i/gw)&1):0);continue}if(KD[t]!=3)continue;liq.push(i);if(m[i-gw])continue;surf.push(i);
+ var ln=LN[t-L0];if(HOT[ln]&&x%8==4)lights.push([x,fl(i/gw),7,C(LQ[ln][1]),1]);if(t==LAV&&r()<.08)E.push({i:i-gw,w:1,t:SMK,p:.03})}
+// 5 stepped light
+var AM=[0,.12,.24,.38],LH=[];lights.forEach(function(l){var lr=l[2],ci=LC.indexOf(l[3]);if(ci<0){ci=LC.length;LC.push(l[3])}if(ci>60)return;if(l[4])LH[ci]=1;
  for(var yy=-lr;yy<=lr;yy++)for(var xx=-lr;xx<=lr;xx++){var X0=l[0]+xx,Y0=l[1]+yy;if(X0<0||Y0<0||X0>=gw||Y0>=gh)continue;var dd=Math.sqrt(xx*xx+yy*yy);if(dd>lr)continue;var v=dd<lr*.4?3:dd<lr*.7?2:1,ii=Y0*gw+X0;if(v>lv[ii]){lv[ii]=v;lk[ii]=ci}}});
-// 7 background layers
-var FA=new Uint8Array(P*gh),fp=new Uint32Array(Math.max(1,LC.length)*16);
+// 6 background layers (far wall scrolls, near wall and clouds stay) and the lit palette lookup
+var FA=new Uint8Array(P*gh),bg=new Uint16Array(N),FAR=65535,PW=[0,1,2,3].map(function(j){return pal(W[j]||W[1],2)}),NC=pal(W[sky?4:2],2),CL=pal(W[3],2);
 for(y=0;y<gh;y++)for(x=0;x<P;x++){var f;if(sky){var t2=y/gh*4,bd=fl(t2);f=Math.min(2,bd);if(t2-bd>.85&&(x+y)&1)f=Math.min(2,bd+1);var cl=nz(x,y*2,16,P/16)-(y/gh)*.25;if(cl>.5||(cl>.47&&(x+y)&1))f=3}
  else{var fv=nz(x,y,16,P/16);f=fv>.56||(fv>.52&&(x+y)&1)?1:0}FA[y*P+x]=f}
-for(k=0;k<LC.length*4||k<4;k++)for(j=0;j<4;j++)fp[k*4+j]=X(W[j]||W[1],LC[k>>2]||BK,AM[k&3]);
-var NC=W[sky?4:2];for(y=0;y<gh;y++)for(x=0;x<gw;x++){i=y*gw+x;if(m[i])continue;
- near[i]=dm?0:sky?(b.s=='dunes'?y>gh*.4+Math.sin(x*.04)*gh*.05+(nz(x,9,20)-.5)*gh*.1:y>gh*.8+Math.sin(x*.05)*gh*.04)?1:0:nz(x*.6+500,y*.6+300,sz)>b.d+.03?1:0;
- if(b.s=='isles'&&y>gh*.9+Math.sin(x*.2)*1.5)near[i]=2}
-// 8 compose base
-for(i=0;i<N;i++){var a2=AM[lv[i]],lc2=LC[lk[i]]||BK;if(pp[i])base[i]=pc[i];else if(m[i])base[i]=X(col[i],lc2,a2*.6);else if(near[i])base[i]=X(near[i]==2?W[3]:NC,lc2,a2);else{base[i]=W[0];af.push(i)}}
-af=Int32Array.from(af);
-// 9 animation
+for(y=0;y<gh;y++)for(x=0;x<gw;x++){i=y*gw+x;var nr=sky?(b.s=='dunes'?y>gh*.4+Math.sin(x*.04)*gh*.05+(nz(x,9,20)-.5)*gh*.1:y>gh*.8+Math.sin(x*.05)*gh*.04)?1:0:nz(x*.6+500,y*.6+300,sz)>b.d+.03?1:0;
+ if(b.s=='isles'&&y>gh*.9+Math.sin(x*.2)*1.5)nr=2;bg[i]=nr==2?CL:nr?NC:FAR}
+var NL=Math.max(1,LC.length),FF=[0,.6,1],LUT=new Int32Array(PCo.length*NL*4),bi=new Int32Array(buf.buffer),fo=new Uint8Array(NL); // Int32 views: V8 keeps them small integers
+for(var p=0;p<PCo.length;p++)for(k=0;k<NL;k++)for(var l=0;l<4;l++)LUT[(p*NL+k)*4+l]=l&&PFa[p]?X(PCo[p],LC[k],AM[l]*FF[PFa[p]]):PCo[p];
+// 7 the living world
+function rn(){rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;return rs>>>0}
+function ch(p){return rn()<p*4294967296}
+function wk(i){var x=i%gw,y=(i-x)/gw,cx=x>>4,cy=y>>4,c=cy*CW+cx,el=(x&15)==0&&cx>0,er=(x&15)==15&&cx<CW-1;nx[c]=1;if(el)nx[c-1]=1;if(er)nx[c+1]=1;
+ if((y&15)==0&&cy>0){c-=CW;nx[c]=1;if(el)nx[c-1]=1;if(er)nx[c+1]=1}else if((y&15)==15&&cy<CH-1){c+=CW;nx[c]=1;if(el)nx[c-1]=1;if(er)nx[c+1]=1}}
+function mv(i,j){var a=m[j];m[j]=m[i];m[i]=a;a=sh[j];sh[j]=sh[i];sh[i]=a;a=lf[j];lf[j]=lf[i];lf[i]=a;a=vy[j];vy[j]=vy[i];vy[i]=a;tk[i]=tk[j]=tick;wk(i);wk(j)}
+function set(i,t){cnt[m[i]]--;cnt[t]++;m[i]=t;var v=MS[t];if(v)sh[i]=v[rn()%v.length];lf[i]=LF[t]?LF[t]/2+rn()%LF[t]:0;vy[i]=0;tk[i]=tick;wk(i)}
+function room(t){return cnt[t]<bud[t]*1.5}
+function lit(i){if(room(FIR)){var bt=BT[m[i]];set(i,FIR);lf[i]=bt/2+rn()%bt}}
+function nbr(i,x,y,a){return a==0?(y?i-gw:-1):a==1?(y<gh-1?i+gw:-1):a==2?(x?i-1:-1):(x<gw-1?i+1:-1)}
+function pass(t,u){var k=KD[u];return !u||k==4||(k==3&&DN[u]<DN[t])}
+function cools(u){return KD[u]==3&&u!=LAV&&u!=OIL}
+function pt(kn,x,y,c){var K=PK[kn],cs=K[0]?K[0].split(' ').map(C):[c];ps.push({x:x,y:y,vx:K[1],vy:K[2],j:K[3],g:K[4],l:K[5]*(.5+ra()),c:cs[fl(ra()*cs.length)],k:kn,b:K[7],id:fl(ra()*99)})}
+function fall(i,y){var v=vy[i]<6?vy[i]+1:6,j=i+gw,n=1;while(n<v&&y+n<gh-1){var u=m[j+gw];if(u&&KD[u]!=4)break;j+=gw;n++}mv(i,j);vy[j]=v}
+function rest(i,y,t){vy[i]=0;if(dec[t]&&y&&!m[i-gw]&&ch(dec[t])){set(i,KD[t]==3&&t!=LAV&&room(STM)?STM:0);return 1}} // over budget: the surface evaporates
+function pow(i,x,y,t){if(y==gh-1){if(open)set(i,0);return}var b=i+gw,u=m[b];
+ if(!u||KD[u]==4)return fall(i,y);if(KD[u]==3&&DN[u]<DN[t]){if(ch(.3))mv(i,b);else wk(i);return}if(rest(i,y,t))return;
+ for(var a=0,d=rn()&1?1:-1;a<2;a++,d=-d)if(x+d>=0&&x+d<gw&&pass(t,m[i+d])&&pass(t,m[b+d])){if(ch(RP[t]))mv(i,b+d);else wk(i);return}}
+function flow(i,x,y,t){if(t==LAV&&ch(.3)&&lava(i,x,y))return;var a,d,b=i+gw;
+ if(y==gh-1){if(open)return set(i,0)}else{var u=m[b];if(!u||KD[u]==4)return fall(i,y);if(KD[u]==3&&DN[u]<DN[t])return mv(i,b);
+  if(vy[i]>2&&KD[u]==3&&ps.length<PM*2)pt('splash',x,y-1,LQC[t]);
+  for(a=0,d=rn()&1?1:-1;a<2;a++,d=-d)if(x+d>=0&&x+d<gw&&pass(t,m[i+d])&&pass(t,m[b+d]))return mv(i,b+d)}
+ if(rest(i,y,t))return;
+ for(a=0,d=rn()&1?1:-1;a<2;a++,d=-d){var j=i,n=0,to=-1,drop=0;while(n<8&&x+d*(n+1)>=0&&x+d*(n+1)<gw){var w=m[j+d];if(w&&KD[w]!=4)break;j+=d;n++;if(n<=FW[t])to=j;if(y<gh-1&&pass(t,m[j+gw])){drop=1;break}}
+  if(to>=0&&(drop||ch(.04)))return mv(i,to)}} // up to `flow` cells toward a drop seen within 8, or now and then wander
+function lava(i,x,y){for(var a=0;a<4;a++){var n=nbr(i,x,y,a);if(n<0)continue;var u=m[n];
+  if(cools(u)){set(n,room(STM)?STM:0);set(i,RUB);return 1}if(u==ICE||u==SNW)set(n,WAT);else if(BT[u])lit(n)}
+ if(y&&!m[i-gw]&&ch(.02)&&ps.length<PM*2)pt('ember',x,y-1)}
+function gas(i,x,y,t){wk(i);if(!y||--lf[i]==0)return set(i,t==STM&&y&&cnt[WAT]<bud[WAT]&&ch(.08)?WAT:0); // steam may fall again as a drop
+ var d=rn()%3-1,u=i-gw;if(x+d>=0&&x+d<gw&&!m[u+d])mv(i,u+d);else if(!m[u])mv(i,u);else if(x+d>=0&&x+d<gw&&!m[i+d]&&ch(.5))mv(i,i+d)}
+function burn(i,x,y){wk(i);for(var a=0;a<4;a++){var n=nbr(i,x,y,a);if(n<0)continue;var u=m[n];
+  if(BT[u]){if(ch(.06))lit(n)}else if(cools(u)){set(n,STM);return set(i,SMK)}else if(u==SNW||u==ICE)set(n,WAT)}
+ if(y&&!m[i-gw]&&ch(.12))set(i-gw,SMK);if(ch(.02)&&ps.length<PM*2)pt('ember',x,y-1);if(--lf[i]==0)set(i,ch(.4)?ASH:SMK)}
+function sim(){tick=tick%255+1;var a=aw,i,j,k,t,x,y;aw=nx;nx=a;nx.fill(0);
+ for(t=SND;t<NM;t++)dec[t]=KD[t]>1&&KD[t]<4&&cnt[t]>bud[t]?Math.min(.3,(cnt[t]-bud[t])/bud[t]*6):0;
+ for(j=0;j<E.length;j++){var e=E[j];if(!room(e.t))continue;for(k=0;k<e.w;k++){i=e.i+k;if(m[i])wk(i);else if(ch(e.p))set(i,e.t)}} // sources
+ if(loose.length&&ch(.01)){j=rn()%loose.length;i=loose[j];loose[j]=loose[loose.length-1];loose.pop();if(m[i]==1&&!m[i+gw]){var s0=sh[i];set(i,RUB);sh[i]=s0}}
+ if(grow.length&&ch(.2)){j=rn()%(grow.length/3)*3;i=grow[j];x=i%gw;y=(i-x)/gw;if(!m[i])for(k=0;k<4;k++){var n=nbr(i,x,y,k);if(n>=0&&KD[m[n]]==1){set(i,grow[j+1]);sh[i]=grow[j+2];break}}} // regrowth
+ if(flick.length&&ch(.05)){i=flick[rn()%flick.length];x=i%gw;y=(i-x)/gw;for(k=0;k<4;k++){j=nbr(i,x,y,k);if(j>=0&&BT[m[j]])lit(j)}} // torches
+ if(b.s=='dunes')for(k=0;k<3;k++){x=rn()%(gw-2)+1;for(y=0;y<gh-1&&!m[y*gw+x];y++);i=y*gw+x;j=i-gw+(tick&64?1:-1);if(m[i]==SND&&y>1&&!m[j]&&!m[j-gw])mv(i,j)} // wind
+ for(k=0;k<3;k++)aw[rn()%aw.length]=1;
+ var dir=tick&1;for(y=gh-1;y>=0;y--){var cr=(y>>4)*CW,row=y*gw;for(var cc=0;cc<CW;cc++){var cx=dir?cc:CW-1-cc;if(!aw[cr+cx])continue;var x0=cx<<4,x1=Math.min(gw,x0+16);
+  for(var q=0;q<x1-x0;q++){x=dir?x0+q:x1-1-q;i=row+x;t=m[i];if(!t||tk[i]==tick)continue;k=KD[t];if(k==1)continue;
+   if(k==2)pow(i,x,y,t);else if(k==3)flow(i,x,y,t);else if(k==4)gas(i,x,y,t);else burn(i,x,y)}}}}
+// particles: ambient ones spawn by the biome; embers light what burns, snow and ash settle as powder
 function sp2(kn){var K=PK[kn],x,y,ii,tries=8;if(!K)return;var s=K[6];if(s=='L'&&!lights.length||s=='S'&&!surf.length)s='A';if(s=='Q'&&!liq.length)return;
- while(tries--){if(s=='L'){var l=lights[fl(ra()*lights.length)];x=l[0]+fl((ra()-.5)*l[2]);y=l[1]+fl((ra()-.5)*l[2])}else if(s=='S'){ii=surf[3*fl(ra()*surf.length/3)];x=ii%gw;y=fl(ii/gw)-1}
-  else if(s=='Q'){ii=liq[2*fl(ra()*liq.length/2)];x=ii%gw;y=fl(ii/gw)}else{x=fl(ra()*gw);y=fl(ra()*(s=='T'?gh*.3:gh))}
-  if(x<0||y<0||x>=gw||y>=gh)continue;ii=y*gw+x;if(s=='Q'?m[ii]!=3:m[ii])continue;
-  var cs=K[0]?K[0].split(' ').map(C):[liq[2*fl(ra()*liq.length/2)+1]];ps.push({x:x,y:y,vx:K[1],vy:K[2],j:K[3],g:K[4],l:K[5]*(.5+ra()),c:cs[fl(ra()*cs.length)],k:kn,b:K[7],id:fl(ra()*99)});return}}
-var PM=Math.max(10,fl(N/380*(b.pm||1))),xs=dm?(/lava|torch/.test(dm)?['ember']:[]):b.x.split(',');
-function step(){fr++;var ox=fl(fr/14),i,j,x,y;buf.set(base);
- for(j=0;j<af.length;j++){i=af[j];if(m[i])continue;x=i%gw;y=(i-x)/gw;buf[i]=fp[(lk[i]*4+lv[i])*4+FA[y*P+(x+ox)%P]]}
- for(j=0;j<surf.length;j+=3){i=surf[j];x=i%gw;if(((x*3+fr)>>1)%6==0)buf[i]=surf[j+2]}
- for(j=0;j<falls.length;j++){var F=falls[j],Q=F[4];for(y=F[1];y<F[2];y++)for(var c=0;c<F[3];c++){i=y*gw+F[0]+c;if(m[i]||pp[i])continue;buf[i]=((y-fr*2+c*5)&3)==0?Q[2]:c==0&&F[3]>1?Q[0]:Q[1]}
-  if(F[2]<gh&&ra()<.5)ps.push({x:F[0]+ra()*F[3],y:F[2]-1,vx:(ra()-.5)*.8,vy:-.7,j:.1,g:.14,l:8,c:Q[2],k:'splash'})}
- for(var st=0;st<2;st++){sandE.forEach(function(E){if(E.n<E.c&&!m[E.i]&&ra()<.7){m[E.i]=5;grains.push(E.i);E.n++}});
-  for(j=grains.length-1;j>=0;j--){i=grains[j];var bl=i+gw;x=i%gw;if(bl>=N){m[i]=0;grains.splice(j,1);continue}
-   if(!m[bl]){m[i]=0;m[bl]=5;grains[j]=bl;continue}var dx=ra()<.5?-1:1;if(x+dx<0||x+dx>=gw||m[bl+dx]||m[i+dx])dx=-dx;
-   if(x+dx>=0&&x+dx<gw&&!m[bl+dx]&&!m[i+dx]){m[i]=0;m[bl+dx]=5;grains[j]=bl+dx;continue}m[i]=4;base[i]=sc[(i*7>>1)&1];grains.splice(j,1)}}
- for(j=0;j<grains.length;j++)buf[grains[j]]=sc[0];
- for(j=0;j<flick.length;j++)buf[flick[j]]=C(['ffd040','ff9020','fff0a0','ff6a10'][fl(ra()*4)]);
- for(j=0;j<blink.length;j+=2)if(((fr+blink[j])>>3)&1)buf[blink[j]]=X(blink[j+1],BK,.7);
- for(j=0;j<(b.ng?0:b.ov?1:2)&&glint.length;j++)buf[glint[fl(ra()*glint.length)]]=WH;
- if(ps.length<PM&&xs.length)for(j=0;j<2;j++)sp2(xs[fl(ra()*xs.length)]);
- for(j=ps.length-1;j>=0;j--){var p=ps[j];p.x+=p.vx+(ra()-.5)*p.j;p.y+=p.vy+(p.k=='snow'||p.k=='petal'?0:(ra()-.5)*p.j*.5);p.vy+=p.g;p.l--;x=fl(p.x);y=fl(p.y);i=y*gw+x;
-  if(p.l<=0||x<0||y<0||x>=gw||y>=gh||(p.k=='bubble'?m[i]!=3:m[i]&&m[i]!=5)){ps.splice(j,1);continue}if(p.b&&((fr+p.id)>>2)%3==0)continue;buf[i]=p.c}
- return buf}
-for(k=0;k<(o.warm==null?40:o.warm);k++)step();
-return{w:gw,h:gh,buf:buf,step:step,biome:b,seed:seed}}
+ while(tries--){if(s=='L'){var l=lights[fl(ra()*lights.length)];x=l[0]+fl((ra()-.5)*l[2]);y=l[1]+fl((ra()-.5)*l[2])}else if(s=='S'){ii=surf[fl(ra()*surf.length)];x=ii%gw;y=fl(ii/gw)-1}
+  else if(s=='Q'){ii=liq[fl(ra()*liq.length)];x=ii%gw;y=fl(ii/gw)}else{x=fl(ra()*gw);y=fl(ra()*(s=='T'?gh*.3:gh))}
+  if(x<0||y<0||x>=gw||y>=gh)continue;ii=y*gw+x;if(s=='Q'?KD[m[ii]]!=3:m[ii])continue;pt(kn,x,y,LQC[m[ii]]);return}}
+function parts(){fr++;if(ps.length<PM&&xs.length)for(var j=0;j<2;j++)sp2(xs[fl(ra()*xs.length)]);
+ for(j=ps.length-1;j>=0;j--){var p=ps[j],px=fl(p.x),py=fl(p.y);p.x+=p.vx+(ra()-.5)*p.j;p.y+=p.vy+(p.k=='snow'||p.k=='petal'?0:(ra()-.5)*p.j*.5);p.vy+=p.g;p.l--;
+  var x=fl(p.x),y=fl(p.y),i=y*gw+x;if(p.l<=0||x<0||y<0||x>=gw||y>=gh){ps.splice(j,1);continue}var t=m[i];
+  if(p.k=='bubble'?KD[t]!=3:t&&KD[t]!=4){var pi=py*gw+px,u=p.k=='snow'?SNW:ASH;if(p.k=='ember'&&BT[t])lit(i);else if((p.k=='snow'||p.k=='ash')&&py>=0&&!m[pi]&&room(u))set(pi,u);ps.splice(j,1)}}}
+// paint: only chunks that changed (or hold liquid surfaces, which shimmer, or hot light on a flicker frame); all of it
+// when the wall layer scrolls; and last frame's overlay pixels (particles, glints, flames, streaks) are restored first
+var ox=-1,olay=[],sf=new Uint8Array(CW*CH),hl=new Uint8Array(CW*CH);for(i=0;i<N;i++)if(lv[i]&&LH[lk[i]])hl[(fl(i/gw)>>4)*CW+(i%gw>>4)]=1;
+function tint(i,x,y){var t=m[i],k=KD[t],s,l,sv=0;
+ if(k==3){var a=y?m[i-gw]:0,q=LI[t];sv=!a||KD[a]==4;s=a!=t?(sv?(((x*3+fr)>>1)%6?q+1:q+2):q+1):y>1&&m[i-2*gw]!=t?q+((x+y)&1):q}
+ else if(k==5)s=FP+((i*7+fr*5>>2)&3);else if(t&&(k!=4||(x+y+fr)&1))s=sh[i];else{s=bg[i];if(s==FAR)s=PW[FA[y*P+((x+ox)&127)]]} // gas on a checker
+ l=lv[i];if(l)l-=fo[lk[i]];bi[i]=LUT[(s*NL+lk[i])*4+l];return sv}
+function over(i,c){buf[i]=c;olay.push(i)}
+function paint(){var i,j,k,x,y,c,full=fl(fr/14)!=ox,fl3=fr%3==0;ox=fl(fr/14);if(fl3)for(k=0;k<NL;k++)fo[k]=LH[k]&&ra()<.35?1:0; // hot lights flicker
+ for(j=0;j<olay.length;j++){i=olay[j];x=i%gw;tint(i,x,(i-x)/gw)}olay.length=0;
+ for(c=0;c<CW*CH;c++){if(!(full||nx[c]||sf[c]||fl3&&hl[c]))continue;var x0=c%CW<<4,y0=fl(c/CW)<<4,x1=Math.min(gw,x0+16),y1=Math.min(gh,y0+16),sv=0;
+  for(y=y0;y<y1;y++)for(x=x0,i=y*gw+x0;x<x1;x++,i++){sv|=tint(i,x,y);if(vy[i]>1)for(j=1;j<vy[i]&&j<=y&&!m[i-j*gw];j++)over(i-j*gw,buf[i])} // a fast fall streaks
+  sf[c]=sv}
+ for(j=0;j<flick.length;j++)if(m[flick[j]]==3)over(flick[j],FC[fl(ra()*4)]);
+ for(j=0;j<blink.length;j+=2)if(((fr+blink[j])>>3)&1)over(blink[j],X(blink[j+1],BK,.7));
+ for(j=0;j<(b.ng?0:b.ov?1:2)&&glint.length;j++){i=glint[fl(ra()*glint.length)];if(m[i]==1)over(i,WH)}
+ for(j=0;j<ps.length;j++){var p=ps[j];if(p.b&&((fr+p.id)>>2)%3==0)continue;over(fl(p.y)*gw+fl(p.x),p.c)}}
+function step(){sim();parts();paint();return buf}
+for(k=0;k<(o.warm==null?40:o.warm);k++){sim();parts()}paint();
+return{w:gw,h:gh,buf:buf,step:step,biome:b,seed:seed,count:cnt,budget:bud}}
 function draw(cv,o){o=o||{};if(cv._nw)cv._nw.stop();var cell=o.cell||3,fps=o.fps||12;cv.width=cv.clientWidth||cv.width;cv.height=cv.clientHeight||cv.height;var gw=Math.ceil(cv.width/cell),gh=Math.ceil(cv.height/cell),
  Wd=make(gw,gh,o),off=document.createElement('canvas'),run=1,last=0;off.width=gw;off.height=gh;
  var oc=off.getContext('2d'),id=oc.createImageData(gw,gh),u=new Uint32Array(id.data.buffer),ctx=cv.getContext('2d');
- function paint(){Wd.step();u.set(Wd.buf);oc.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,gw*cell,gh*cell)}
- paint();cv.dataset.seed=Wd.seed;cv.dataset.biome=Wd.biome.n;
+ function show(){u.set(Wd.buf);oc.putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,gw*cell,gh*cell)}
+ show();cv.dataset.seed=Wd.seed;cv.dataset.biome=Wd.biome.n;
  var rm=G.matchMedia&&G.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!rm)(function lp(t){if(!run)return;if(t-last>=1000/fps){last=t;paint()}requestAnimationFrame(lp)})(0);
+ if(!rm)(function lp(t){if(!run)return;if(t-last>=1000/fps){last=t;Wd.step();show()}requestAnimationFrame(lp)})(0);
  return cv._nw={stop:function(){run=0},seed:Wd.seed,biome:Wd.biome.n}}
 function info(seed,bi){var b=pick(bi,M(S(seed)));return{seed:S(seed),key:b.k,name:b.n,light:'#'+b.l,materials:b.m,props:b.p}}
-G.NoitaWorld={draw:draw,make:make,info:info,seed:S,biomes:B.map(function(b){return{key:b.k,name:b.n,ramp:b.t,wall:b.w,ore:b.o,light:b.l,liquid:b.q,materials:b.m,props:b.p}})};
+G.NoitaWorld={draw:draw,make:make,info:info,seed:S,materials:MN,biomes:B.map(function(b){return{key:b.k,name:b.n,ramp:b.t,wall:b.w,ore:b.o,light:b.l,liquid:b.q,materials:b.m,props:b.p}})};
 })(typeof window!='undefined'?window:globalThis);
