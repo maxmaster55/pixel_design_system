@@ -64,6 +64,11 @@ lava flow and level, lava turns water to steam and rubble, fire spreads through 
 smoke rises. Sources keep it moving forever without flooding. The same engine runs the
 [living desktop wallpaper](kit/desktop/README.md#living-wallpaper).
 
+![Six seconds of seed alchemy (Cloudreach Isles): water falls off the islands, petals drift](docs/images/live-alchemy.gif)
+
+More loops: [seed ember (Magma Cradle)](docs/images/live-ember.gif), [seed hourglass (Rustvein Mines)](docs/images/live-hourglass.gif).
+Rendered with `node tools/wallpaper.mjs --live --frames 90 --cell 3 --seed alchemy 960x540 | ffmpeg -f rawvideo -pix_fmt rgba -s 320x180 -r 15 -i - ...`.
+
 ![The twelve biomes](docs/images/biomes.png)
 
 ## Quick start (web)
