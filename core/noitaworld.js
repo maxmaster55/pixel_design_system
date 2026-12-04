@@ -52,7 +52,7 @@ var B=[
 {k:'prism',n:'Prism Grotto',s:'cave',w:['0c0820','150f36','231a54'],t:['1a1640','28225e','3a3282','4e46a6','8ae8ff'],o:'ff78f0',l:'6af0ff',q:'glow',f:'',x:'spark',p:'crystal,crystal,crystal2,crystal2,crystal2,potion',d:0.48,m:'prism rock, crystal, glow water'},
 {k:'sanctum',n:'Gilded Sanctum',s:'temple',w:['2a2216','3a3020','4c3e28'],t:['5c4a2c','8a7046','b89c6a','e0c894','fff6dc'],o:'ffd23a',l:'ffe48a',q:'water',f:'s',sc:['ffd860','e8b83c'],x:'mote',p:'candle,candle,candle,banner,banner,chest,potion',d:0.55,m:'white stone, gold trim, holy water, gold dust'}];
 // LP liquid physics: [density, flow]
-var LQ={water:['1e4fa0','3a7ee0','9ad4ff'],lava:['c0300a','f06a18','ffd048'],toxic:['3a7a10','6ab828','d0f868'],blood:['500810','8a1020','e03a4a'],oil:['141008','2a2214','6a5a3a'],slime:['5a1080','9a30c8','f090ff'],ice:['5a9ad0','9ad0f0','eafaff'],glow:['106a8a','20b8d0','b0faff']},HOT={lava:1,toxic:1,slime:1,glow:1},LP={water:[10,4],lava:[20,1],toxic:[12,3],blood:[11,3],oil:[8,4],slime:[14,1],glow:[10,4]};
+var LQ={water:['1e4fa0','3a7ee0','9ad4ff'],lava:['c0300a','f06a18','ffd048'],toxic:['3a7a10','6ab828','d0f868'],blood:['500810','8a1020','e03a4a'],oil:['141008','2a2214','6a5a3a'],slime:['5a1080','9a30c8','f090ff'],ice:['5a9ad0','9ad0f0','eafaff'],glow:['106a8a','20b8d0','b0faff']},HOT={lava:1,toxic:1,slime:1,glow:1},LP={water:[10,4],lava:[20,2],toxic:[12,3],blood:[11,3],oil:[8,4],slime:[14,2],glow:[10,4]};
 // </generated: world>
 var FX={w:'6a4020',W:'8a5a30',b:'e8e0c8',B:'a89c80',k:'1a1418',g:'b8c0d0',Y:'e8b83c',y:'9a6a1a',I:'bfeaff',i:'ffffff',G:'3aa030',s:'e8d8e8',F:'ffb030',X:'d02838'};
 // sprites: a anchor (f floor,c ceiling), s rows, r light radius, o ore-coloured light, bl blinks, g grows (burns, regrows)
@@ -118,8 +118,8 @@ function pour(x,y,qn,amt){t=lid(qn);if(QN.indexOf(t)<0)QN.push(t);while(y<gh-1&&
 function ceil(w,min){for(var tr=0;tr<40;tr++){var x=R(2,gw-2-w),y=R(1,gh-2);if(m[y*gw+x])continue;while(y>0&&!m[(y-1)*gw+x])y--;if(!y||(sky&&y<3))continue;
  var y1=y;while(y1<gh&&!at(x,y1)&&!at(x+w-1,y1))y1++;if(y1-y>=min)return[x,y,y1]}}
 var sandRoom=0,wide=b.f.indexOf('w')>=0;
-for(k=b.f?R(1,3):0;k--;){var sand=b.f.indexOf('s')>=0&&(b.f.indexOf('l')<0||r()<.5),w=sand?R(1,2):wide?R(2,3):R(1,2),s=ceil(w,sand?20:10);if(!s)continue;
- if(sand){E.push({i:s[1]*gw+s[0],w:w,t:SND,p:.6});sandRoom+=.4*(s[2]-s[1])*(s[2]-s[1]);continue}
+for(k=b.f?R(1,3):0;k--;){var sand=b.f.indexOf('s')>=0&&(b.f.indexOf('l')<0||r()<.5),w=sand?R(2,3):wide?R(3,5):R(2,3),s=ceil(w,sand?20:10);if(!s)continue;
+ if(sand){E.push({i:s[1]*gw+s[0],w:w,t:SND,p:.8});sandRoom+=.4*(s[2]-s[1])*(s[2]-s[1]);continue}
  var qn=b.q=='ice'?'water':b.q;E.push({i:s[1]*gw+s[0],w:w,t:lid(qn),p:1});if(s[2]<gh)pour(s[0],s[2]-1,qn,R(40,90));
  if(HOT[qn])for(j=s[1];j<s[2];j+=8)lights.push([s[0],j,6,C(LQ[qn][1]),1])}
 for(k=2+fl(N/4000);k--;){x=R(4,gw-5);y=R(1,gh-2);if(!m[y*gw+x])pour(x,y,b.q2&&r()<.3?b.q2:b.q,R(20,70))}
@@ -181,8 +181,8 @@ function flow(i,x,y,t){if(t==LAV&&ch(.3)&&lava(i,x,y))return;var a,d,b=i+gw;
   if(vy[i]>2&&KD[u]==3&&ps.length<PM*2)pt('splash',x,y-1,LQC[t]);
   for(a=0,d=rn()&1?1:-1;a<2;a++,d=-d)if(x+d>=0&&x+d<gw&&pass(t,m[i+d])&&pass(t,m[b+d]))return mv(i,b+d)}
  if(rest(i,y,t))return;
- for(a=0,d=rn()&1?1:-1;a<2;a++,d=-d){var j=i,n=0,to=-1,drop=0;while(n<8&&x+d*(n+1)>=0&&x+d*(n+1)<gw){var w=m[j+d];if(w&&KD[w]!=4)break;j+=d;n++;if(n<=FW[t])to=j;if(y<gh-1&&pass(t,m[j+gw])){drop=1;break}}
-  if(to>=0&&(drop||ch(.04)))return mv(i,to)}} // up to `flow` cells toward a drop seen within 8, or now and then wander
+ for(a=0,d=rn()&1?1:-1;a<2;a++,d=-d){var j=i,n=0,to=-1,drop=0;while(n<8&&x+d*(n+1)>=0&&x+d*(n+1)<gw){if(!pass(t,m[j+d]))break;j+=d;n++;if(n<=FW[t])to=j;if(y<gh-1&&pass(t,m[j+gw])){drop=1;break}}
+  if(to>=0&&(drop||!m[to]&&ch(.04)))return mv(i,to)}} // up to `flow` cells (through air or lighter liquid) toward a drop seen within 8, or now and then wander
 function lava(i,x,y){for(var a=0;a<4;a++){var n=nbr(i,x,y,a);if(n<0)continue;var u=m[n];
   if(cools(u)){set(n,room(STM)?STM:0);set(i,RUB);return 1}if(u==ICE||u==SNW)set(n,WAT);else if(BT[u])lit(n)}
  if(y&&!m[i-gw]&&ch(.02)&&ps.length<PM*2)pt('ember',x,y-1)}
